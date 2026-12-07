@@ -1,9 +1,13 @@
 import { Component } from '@angular/core';
 
 @Component({
-  imports: [],
   selector: 'app-header',
-  styleUrl: './header.css',
+  standalone: true,
+  imports: [],
   templateUrl: './header.html',
+  styleUrl: './header.css',
 })
-export class Header {}
+export class Header {
+  appName = 'E-Commerce Order Management';
+  tagline = 'Your Shopping, Simplified';
+}
