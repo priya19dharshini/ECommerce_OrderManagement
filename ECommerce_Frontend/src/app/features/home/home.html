@@ -1,0 +1,40 @@
+
+<!-- 1. INTERPOLATION -->
+<h1>{{ title }}</h1>
+
+<h2>Product: {{ productName }}</h2>
+
+<hr>
+
+<!-- 2. PROPERTY BINDING -->
+<h3>Property Binding</h3>
+
+<button [disabled]="isOutOfStock">
+  Add to Cart
+</button>
+
+<hr>
+
+<!-- 3. EVENT BINDING -->
+<h3>Event Binding</h3>
+
+<button (click)="addToCart()">
+  Add Product
+</button>
+
+<p>{{ message }}</p>
+
+<hr>
+
+<!-- 4. TWO-WAY DATA BINDING -->
+<h3>Two-Way Data Binding</h3>
+
+<label>Enter your name:</label>
+
+<input
+  type="text"
+  [(ngModel)]="userName"
+  placeholder="Enter your name"
+/>
+
+<p>Welcome, {{ userName }}</p>
