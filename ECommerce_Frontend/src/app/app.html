@@ -1,20 +1,7 @@
-<app-header
-  [appName]="appName"
-  [tagline]="tagline">
-</app-header>
+<app-header [appName]="appName" [tagline]="tagline"></app-header>
 
-<app-navbar
-  (menuSelected)="onMenuSelected($event)">
-</app-navbar>
+<app-navbar (menuSelected)="onMenuSelected($event)"></app-navbar>
 
 <p>Selected Menu: {{ selectedMenu }}</p>
 
-<button (click)="toggleHome()">
-  Toggle Home
-</button>
-
-@if (showHome) {
-  <app-home></app-home>
-}
-
-<app-home></app-home>
+<router-outlet></router-outlet>
