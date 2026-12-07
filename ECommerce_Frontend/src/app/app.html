@@ -9,4 +9,12 @@
 
 <p>Selected Menu: {{ selectedMenu }}</p>
 
+<button (click)="toggleHome()">
+  Toggle Home
+</button>
+
+@if (showHome) {
+  <app-home></app-home>
+}
+
 <app-home></app-home>

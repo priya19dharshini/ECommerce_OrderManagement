@@ -21,5 +21,9 @@ export class App {
 onMenuSelected(menu: string): void {
   this.selectedMenu = menu;
 }
+showHome = true;
+toggleHome(): void {
+  this.showHome = !this.showHome;
+}
 
 }

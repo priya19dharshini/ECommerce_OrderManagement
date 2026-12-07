@@ -1,5 +1,4 @@
-
-import { Component } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 @Component({
@@ -9,22 +8,28 @@ import { FormsModule } from '@angular/forms';
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
-export class Home {
+export class Home implements OnInit, OnDestroy {
 
-  // 1. Interpolation
   title = 'Welcome to E-Commerce';
+
   productName = 'Wireless Mouse';
 
-  // 2. Property Binding
   isOutOfStock = false;
 
-  // 3. Event Binding
   message = '';
+
+  userName = '';
+
+  ngOnInit(): void {
+    console.log('Home component initialized');
+    this.message = 'Home component loaded successfully!';
+  }
+
+  ngOnDestroy(): void {
+    console.log('Home component destroyed');
+  }
 
   addToCart(): void {
     this.message = this.productName + ' added to cart successfully!';
   }
-
-  // 4. Two-Way Binding
-  userName = '';
 }
