@@ -10,4 +10,16 @@ import { Navbar } from './shared/components/navbar/navbar';
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
-export class App {}
+export class App {
+
+  appName = 'E-Commerce Order Management';
+
+  tagline = 'Your Shopping, Simplified';
+
+  selectedMenu = '';
+
+onMenuSelected(menu: string): void {
+  this.selectedMenu = menu;
+}
+
+}

@@ -6,12 +6,15 @@
   gap: 30px;
 }
 
-.navbar a {
-  text-decoration: none;
+.navbar button {
+  border: none;
+  background: none;
   color: #1e3a5f;
   font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
 }
 
-.navbar a:hover {
+.navbar button:hover {
   color: #2563eb;
 }
