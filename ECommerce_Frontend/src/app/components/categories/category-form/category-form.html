@@ -1,0 +1,97 @@
+
+<div class="container mt-4">
+
+  <div class="card shadow-sm">
+
+    <div class="card-header bg-primary text-white">
+      <h4 class="mb-0">
+        {{ isEditMode ? 'Edit Category' : 'Add New Category' }}
+      </h4>
+    </div>
+
+    <div class="card-body">
+
+      <div *ngIf="errorMessage" class="alert alert-danger">
+        {{ errorMessage }}
+      </div>
+
+      <form (ngSubmit)="saveCategory()" #categoryForm="ngForm">
+
+        <div class="mb-3">
+
+          <label for="categoryName" class="form-label">
+            Category Name
+          </label>
+
+          <input
+            type="text"
+            id="categoryName"
+            name="categoryName"
+            class="form-control"
+            [(ngModel)]="categoryName"
+            required
+            maxlength="100"
+            placeholder="Enter category name">
+
+        </div>
+
+        <div class="mb-3">
+
+          <label for="description" class="form-label">
+            Description
+          </label>
+
+          <textarea
+            id="description"
+            name="description"
+            class="form-control"
+            [(ngModel)]="description"
+            maxlength="500"
+            rows="4"
+            placeholder="Enter category description">
+          </textarea>
+
+        </div>
+
+        <div class="form-check mb-3" *ngIf="isEditMode">
+
+          <input
+            type="checkbox"
+            id="isActive"
+            name="isActive"
+            class="form-check-input"
+            [(ngModel)]="isActive">
+
+          <label for="isActive" class="form-check-label">
+            Active
+          </label>
+
+        </div>
+
+        <button
+          type="submit"
+          class="btn btn-success me-2"
+          [disabled]="categoryForm.invalid || isSubmitting">
+
+          {{ isSubmitting
+              ? 'Saving...'
+              : (isEditMode ? 'Update Category' : 'Save Category') }}
+
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-secondary"
+          (click)="cancel()">
+
+          Cancel
+
+        </button>
+
+      </form>
+
+    </div>
+
+  </div>
+
+</div>

@@ -1,18 +1,28 @@
+
 import { Routes } from '@angular/router';
-import { Home } from './features/home/home';
-import { Placeholder } from './shared/components/placeholder/placeholder';
+import { CategoryList } from './components/categories/category-list/category-list';
+import { CategoryForm } from './components/categories/category-form/category-form';
 
 export const routes: Routes = [
   {
     path: '',
-    component: Home
+    redirectTo: 'categories',
+    pathMatch: 'full'
   },
   {
-    path: 'placeholder',
-    component: Placeholder
+    path: 'categories',
+    component: CategoryList
   },
+  {
+    path: 'categories/add',
+    component: CategoryForm
+  },
+  {
+  path: 'categories/edit/:id',
+  component: CategoryForm
+},
   {
     path: '**',
-    redirectTo: ''
+    redirectTo: 'categories'
   }
 ];
