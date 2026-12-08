@@ -1,4 +1,44 @@
-<nav class="navbar">
-  <button routerLink="/">Home</button>
-  <button routerLink="/placeholder">Placeholder</button>
-</nav>
+
+<aside class="sidebar">
+  <div class="sidebar-title">
+    E-Commerce
+  </div>
+
+  <div class="menu-section">
+    <p class="menu-heading">MAIN MENU</p>
+
+    <button routerLink="/" (click)="selectMenu('Dashboard')">
+      <span>⌂</span>
+      Dashboard
+    </button>
+
+    <p class="menu-heading">MANAGEMENT</p>
+
+    <button routerLink="/categories" (click)="selectMenu('Categories')">
+      <span>▦</span>
+      Categories
+    </button>
+
+    <button routerLink="/products" (click)="selectMenu('Products')">
+      <span>□</span>
+      Products
+    </button>
+
+    <button (click)="selectMenu('Orders')">
+      <span>▤</span>
+      Orders
+    </button>
+
+    <button (click)="selectMenu('Inventory')">
+      <span>▣</span>
+      Inventory
+    </button>
+
+    <p class="menu-heading">OTHER</p>
+
+    <button (click)="selectMenu('Settings')">
+      <span>⚙</span>
+      Settings
+    </button>
+  </div>
+</aside>

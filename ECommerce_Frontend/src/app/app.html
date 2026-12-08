@@ -1,7 +1,15 @@
-<app-header [appName]="appName" [tagline]="tagline"></app-header>
 
-<app-navbar (menuSelected)="onMenuSelected($event)"></app-navbar>
+<app-header
+  [appName]="appName"
+  [tagline]="tagline">
+</app-header>
 
-<p>Selected Menu: {{ selectedMenu }}</p>
+<div class="dashboard-layout">
+  <app-navbar
+    (menuSelected)="onMenuSelected($event)">
+  </app-navbar>
 
-<router-outlet></router-outlet>
+  <main class="main-content">
+    <router-outlet></router-outlet>
+  </main>
+</div>

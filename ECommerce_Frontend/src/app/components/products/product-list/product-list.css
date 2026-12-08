@@ -1,0 +1,174 @@
+
+.product-page {
+  padding: 25px;
+  min-height: 100vh;
+  background-color: #f5f7fb;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.page-title {
+  font-size: 26px;
+  font-weight: 700;
+  color: #263238;
+  margin-bottom: 5px;
+}
+
+.page-subtitle {
+  color: #7b8794;
+  margin: 0;
+}
+
+.add-btn {
+  background-color: #2563eb;
+  color: white;
+  text-decoration: none;
+  padding: 11px 20px;
+  border-radius: 7px;
+  font-weight: 600;
+  transition: background-color 0.2s;
+}
+
+.add-btn:hover {
+  background-color: #1d4ed8;
+}
+
+.product-card {
+  background-color: white;
+  border-radius: 10px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+}
+
+.card-header-custom {
+  padding: 18px 22px;
+  border-bottom: 1px solid #e9edf2;
+}
+
+.card-header-custom h5 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: #263238;
+}
+
+.card-body-custom {
+  padding: 22px;
+}
+
+.product-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.product-table th {
+  background-color: #f8fafc;
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 14px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.product-table td {
+  padding: 15px 14px;
+  border-bottom: 1px solid #edf0f4;
+  color: #475569;
+  font-size: 14px;
+  vertical-align: middle;
+}
+
+.product-name {
+  font-weight: 600;
+  color: #263238 !important;
+}
+
+.active-badge,
+.inactive-badge {
+  padding: 5px 11px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.active-badge {
+  background-color: #dcfce7;
+  color: #15803d;
+}
+
+.inactive-badge {
+  background-color: #fee2e2;
+  color: #b91c1c;
+}
+
+.action-btn {
+  display: inline-block;
+  border: none;
+  border-radius: 5px;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  margin-right: 6px;
+}
+
+.edit-btn {
+  background-color: #dbeafe;
+  color: #1d4ed8;
+}
+
+.delete-btn {
+  background-color: #fee2e2;
+  color: #b91c1c;
+}
+
+.edit-btn:hover {
+  background-color: #bfdbfe;
+}
+
+.delete-btn:hover {
+  background-color: #fecaca;
+}
+
+.loading-message,
+.empty-state {
+  text-align: center;
+  padding: 35px;
+  color: #64748b;
+}
+
+.empty-state h5 {
+  color: #334155;
+  font-weight: 700;
+}
+
+.error-message {
+  padding: 12px;
+  margin-bottom: 15px;
+  color: #b91c1c;
+  background-color: #fee2e2;
+  border-radius: 6px;
+}
+
+@media (max-width: 768px) {
+  .page-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .product-page {
+    padding: 15px;
+  }
+
+  .card-body-custom {
+    padding: 12px;
+  }
+}

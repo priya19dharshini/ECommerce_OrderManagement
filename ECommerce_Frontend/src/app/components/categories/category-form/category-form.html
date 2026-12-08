@@ -1,96 +1,104 @@
 
-<div class="container mt-4">
+<div class="category-form-page">
 
-  <div class="card shadow-sm">
+  <!-- Page heading -->
+  <div class="page-heading">
+    <h2>
+      {{ isEditMode ? 'Edit Category' : 'Add Category' }}
+    </h2>
 
-    <div class="card-header bg-primary text-white">
-      <h4 class="mb-0">
-        {{ isEditMode ? 'Edit Category' : 'Add New Category' }}
-      </h4>
+    <p>
+      {{ isEditMode
+        ? 'Update category information'
+        : 'Create a new product category' }}
+    </p>
+  </div>
+
+  <!-- Form card -->
+  <div class="category-form-card">
+
+    <div *ngIf="errorMessage" class="alert alert-danger">
+      {{ errorMessage }}
     </div>
 
-    <div class="card-body">
+    <form (ngSubmit)="saveCategory()" #categoryForm="ngForm">
 
-      <div *ngIf="errorMessage" class="alert alert-danger">
-        {{ errorMessage }}
+      <!-- Category Name -->
+      <div class="form-group">
+        <label for="categoryName" class="form-label">
+          Category Name <span class="required">*</span>
+        </label>
+
+        <input
+          type="text"
+          id="categoryName"
+          name="categoryName"
+          class="form-control"
+          [(ngModel)]="categoryName"
+          required
+          maxlength="100"
+          placeholder="Enter category name">
       </div>
 
-      <form (ngSubmit)="saveCategory()" #categoryForm="ngForm">
+      <!-- Description -->
+      <div class="form-group">
+        <label for="description" class="form-label">
+          Description
+        </label>
 
-        <div class="mb-3">
+        <textarea
+          id="description"
+          name="description"
+          class="form-control"
+          [(ngModel)]="description"
+          maxlength="500"
+          rows="4"
+          placeholder="Enter category description">
+        </textarea>
+      </div>
 
-          <label for="categoryName" class="form-label">
-            Category Name
-          </label>
+      <!-- Category Status -->
+      <div class="form-group" *ngIf="isEditMode">
+        <label for="isActive" class="form-label">
+          Category Status
+        </label>
 
-          <input
-            type="text"
-            id="categoryName"
-            name="categoryName"
-            class="form-control"
-            [(ngModel)]="categoryName"
-            required
-            maxlength="100"
-            placeholder="Enter category name">
+        <select
+          id="isActive"
+          name="isActive"
+          class="form-control"
+          [(ngModel)]="isActive">
 
-        </div>
+          <option [ngValue]="true">Active</option>
+          <option [ngValue]="false">Inactive</option>
 
-        <div class="mb-3">
+        </select>
+      </div>
 
-          <label for="description" class="form-label">
-            Description
-          </label>
-
-          <textarea
-            id="description"
-            name="description"
-            class="form-control"
-            [(ngModel)]="description"
-            maxlength="500"
-            rows="4"
-            placeholder="Enter category description">
-          </textarea>
-
-        </div>
-
-        <div class="form-check mb-3" *ngIf="isEditMode">
-
-          <input
-            type="checkbox"
-            id="isActive"
-            name="isActive"
-            class="form-check-input"
-            [(ngModel)]="isActive">
-
-          <label for="isActive" class="form-check-label">
-            Active
-          </label>
-
-        </div>
-
-        <button
-          type="submit"
-          class="btn btn-success me-2"
-          [disabled]="categoryForm.invalid || isSubmitting">
-
-          {{ isSubmitting
-              ? 'Saving...'
-              : (isEditMode ? 'Update Category' : 'Save Category') }}
-
-        </button>
+      <!-- Form actions -->
+      <div class="form-actions">
 
         <button
           type="button"
           class="btn btn-secondary"
           (click)="cancel()">
-
           Cancel
+        </button>
+
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="categoryForm.invalid || isSubmitting">
+
+          {{ isSubmitting
+            ? 'Saving...'
+            : (isEditMode ? 'Update Category' : 'Save Category') }}
 
         </button>
 
-      </form>
+      </div>
 
-    </div>
+    </form>
 
   </div>
 

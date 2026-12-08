@@ -1,4 +1,26 @@
-<header class="app-header">
-  <h1>{{ appName }}</h1>
-  <p>{{ tagline }}</p>
+
+<header class="top-header">
+  <div class="header-left">
+    <h1>{{ appName }}</h1>
+    <p>{{ tagline }}</p>
+  </div>
+
+  <div class="header-right">
+    <div class="search-box">
+      <span>⌕</span>
+      <input type="text" placeholder="Search..." />
+    </div>
+
+    <button class="notification-btn" aria-label="Notifications">
+      🔔
+    </button>
+
+    <div class="admin-profile">
+      <div class="profile-avatar">A</div>
+      <div class="profile-info">
+        <strong>Admin</strong>
+        <small>Administrator</small>
+      </div>
+    </div>
+  </div>
 </header>

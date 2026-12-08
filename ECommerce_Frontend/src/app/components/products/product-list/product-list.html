@@ -1,0 +1,101 @@
+
+<div class="product-page">
+
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">Product Management</h2>
+      <p class="page-subtitle">Manage your store products</p>
+    </div>
+
+    <a routerLink="/products/add" class="add-btn">
+      + Add Product
+    </a>
+  </div>
+
+  <div class="product-card">
+
+    <div class="card-header-custom">
+      <h5>Product List</h5>
+    </div>
+
+    <div class="card-body-custom">
+
+      <div *ngIf="isLoading" class="loading-message">
+        Loading products...
+      </div>
+
+      <div *ngIf="errorMessage" class="error-message">
+        {{ errorMessage }}
+      </div>
+
+      <div *ngIf="!isLoading && !errorMessage && products.length === 0"
+           class="empty-state">
+        <h5>No Products Found</h5>
+        <p>Start by adding your first product.</p>
+      </div>
+
+      <div class="table-responsive"
+           *ngIf="!isLoading && products.length > 0">
+
+        <table class="product-table">
+
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Product Name</th>
+              <th>Description</th>
+              <th>Category</th>
+              <th>Price</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let product of products">
+
+              <td>{{ product.productId }}</td>
+
+              <td class="product-name">
+                {{ product.productName }}
+              </td>
+
+              <td>{{ product.description || 'N/A' }}</td>
+
+              <td>{{ product.categoryName || 'N/A' }}</td>
+
+              <td>
+                {{ product.price | currency:'INR':'symbol':'1.2-2' }}
+              </td>
+
+              <td>
+                <span [class.active-badge]="product.isActive"
+                      [class.inactive-badge]="!product.isActive">
+                  {{ product.isActive ? 'Active' : 'Inactive' }}
+                </span>
+              </td>
+
+              <td>
+                <a [routerLink]="['/products/edit', product.productId]"
+                   class="action-btn edit-btn">
+                  Edit
+                </a>
+
+                <button type="button"
+                        class="action-btn delete-btn"
+                        (click)="deleteProduct(product.productId)">
+                  Delete
+                </button>
+              </td>
+
+            </tr>
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </div>
+  </div>
+
+</div>
