@@ -4,6 +4,7 @@ import { CategoryList } from './components/categories/category-list/category-lis
 import { CategoryForm } from './components/categories/category-form/category-form';
 import { ProductList } from './components/products/product-list/product-list';
 import { ProductForm } from './components/products/product-form/product-form';
+import { ProductDetails } from './components/products/product-details/product-details';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'categories', pathMatch: 'full' },
@@ -15,6 +16,7 @@ export const routes: Routes = [
   { path: 'products', component: ProductList },
   { path: 'products/add', component: ProductForm },
   { path: 'products/edit/:id', component: ProductForm },
+  { path: 'products/details/:id', component: ProductDetails },
 
   { path: '**', redirectTo: 'categories' }
 ];

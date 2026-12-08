@@ -1,0 +1,104 @@
+
+<div class="product-details-page">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h2>Product Details</h2>
+      <p>View complete information about this product.</p>
+    </div>
+
+    <a routerLink="/products" class="details-btn secondary-btn">
+      <i class="bi bi-arrow-left"></i>
+      Back to Products
+    </a>
+  </div>
+
+  <!-- Loading Message -->
+  <div *ngIf="isLoading" class="loading-message">
+    Loading product details...
+  </div>
+
+  <!-- Error Message -->
+  <div *ngIf="errorMessage" class="alert alert-danger">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Product Details Card -->
+  <div *ngIf="product && !isLoading" class="details-card">
+
+    <!-- Product Header -->
+    <div class="details-card-header">
+      <div>
+        <h3>{{ product.productName }}</h3>
+        <span class="product-id">
+          Product ID: {{ product.productId }}
+        </span>
+      </div>
+
+      <span
+        class="status-badge"
+        [class.active]="product.isActive"
+        [class.inactive]="!product.isActive">
+        {{ product.isActive ? 'Active' : 'Inactive' }}
+      </span>
+    </div>
+
+    <hr>
+
+    <!-- Product Information -->
+    <div class="details-grid">
+
+      <div class="detail-item">
+        <label>Product Name</label>
+        <p>{{ product.productName }}</p>
+      </div>
+
+      <div class="detail-item">
+        <label>Category</label>
+        <p>{{ product.categoryName }}</p>
+      </div>
+
+      <div class="detail-item">
+        <label>Price</label>
+        <p class="price">
+          {{ product.price | currency:'INR':'symbol':'1.2-2' }}
+        </p>
+      </div>
+
+      <div class="detail-item">
+        <label>Status</label>
+        <p>{{ product.isActive ? 'Active' : 'Inactive' }}</p>
+      </div>
+
+      <div class="detail-item full-width">
+        <label>Description</label>
+        <p>
+          {{ product.description || 'No description available.' }}
+        </p>
+      </div>
+
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="details-actions">
+
+      <a
+        [routerLink]="['/products/edit', product.productId]"
+        class="details-btn primary-btn">
+        <i class="bi bi-pencil-square"></i>
+        Edit Product
+      </a>
+
+      <a
+        routerLink="/products"
+        class="details-btn secondary-btn">
+        <i class="bi bi-arrow-left"></i>
+        Back to Products
+      </a>
+
+    </div>
+
+  </div>
+
+</div>
