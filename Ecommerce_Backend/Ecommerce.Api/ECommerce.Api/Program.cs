@@ -1,6 +1,12 @@
 using ECommerce.Api.Data;
 using Microsoft.EntityFrameworkCore;
 
+using ECommerce.Api.Repositories;
+using ECommerce.Api.Repositories.Interfaces;
+using ECommerce.Api.Services;
+using ECommerce.Api.Services.Interfaces;
+
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddCors(options =>
@@ -23,6 +29,11 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+
+
+builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
+builder.Services.AddScoped<ICategoryService, CategoryService>();
+
 
 var app = builder.Build();
 
