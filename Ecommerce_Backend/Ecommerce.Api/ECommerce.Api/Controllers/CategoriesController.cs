@@ -1,6 +1,7 @@
 
 using ECommerce.Api.DTOs.Category;
 using ECommerce.Api.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ECommerce.Api.Controllers;
@@ -16,6 +17,8 @@ public class CategoriesController : ControllerBase
         _service = service;
     }
 
+    // GET: api/categories
+    // Public access
     [HttpGet]
     public async Task<IActionResult> GetAll(
         CancellationToken cancellationToken)
@@ -24,6 +27,8 @@ public class CategoriesController : ControllerBase
         return Ok(categories);
     }
 
+    // GET: api/categories/{id}
+    // Public access
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetById(
         int id,
@@ -38,6 +43,8 @@ public class CategoriesController : ControllerBase
         return Ok(category);
     }
 
+    // GET: api/categories/count
+    // Public access
     [HttpGet("count")]
     public async Task<IActionResult> GetCount(
         CancellationToken cancellationToken)
@@ -47,6 +54,9 @@ public class CategoriesController : ControllerBase
         return Ok(new { totalCategories = count });
     }
 
+    // POST: api/categories
+    // Admin only
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     public async Task<IActionResult> Create(
         [FromBody] CategoryCreateDto dto,
@@ -68,6 +78,9 @@ public class CategoriesController : ControllerBase
         }
     }
 
+    // PUT: api/categories/{id}
+    // Admin only
+    [Authorize(Roles = "Admin")]
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Update(
         int id,
@@ -90,6 +103,9 @@ public class CategoriesController : ControllerBase
         }
     }
 
+    // DELETE: api/categories/{id}
+    // Admin only
+    [Authorize(Roles = "Admin")]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(
         int id,
