@@ -7,7 +7,6 @@
 
   <!-- ADMIN MENU -->
   @if (isAdmin) {
-
     <div class="menu-section">
 
       <p class="menu-heading">MAIN MENU</p>
@@ -57,7 +56,6 @@
 
   <!-- CUSTOMER MENU -->
   @if (isCustomer) {
-
     <div class="menu-section">
 
       <p class="menu-heading">MAIN MENU</p>
@@ -76,6 +74,13 @@
         (click)="selectMenu('Browse Products')">
         <span>□</span>
         Browse Products
+      </button>
+
+      <button
+        routerLink="/cart"
+        (click)="selectMenu('Shopping Cart')">
+        <span>🛒</span>
+        Shopping Cart
       </button>
 
       <button (click)="selectMenu('My Orders')">

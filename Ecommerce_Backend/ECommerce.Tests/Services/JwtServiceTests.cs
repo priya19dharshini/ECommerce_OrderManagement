@@ -63,6 +63,7 @@ namespace ECommerce.Tests.Services
 
             // Act
             var token = _jwtService.GenerateToken(user);
+
             var handler = new JwtSecurityTokenHandler();
             var jwtToken = handler.ReadJwtToken(token);
 
@@ -70,21 +71,31 @@ namespace ECommerce.Tests.Services
             Assert.Equal("ECommerceApi", jwtToken.Issuer);
             Assert.Contains("ECommerceClient", jwtToken.Audiences);
 
+            // Verify Subject (User ID)
             Assert.Contains(
                 jwtToken.Claims,
                 c => c.Type == JwtRegisteredClaimNames.Sub
                      && c.Value == "1");
 
+            // Verify NameIdentifier (Required by CartController)
+            Assert.Contains(
+                jwtToken.Claims,
+                c => c.Type == ClaimTypes.NameIdentifier
+                     && c.Value == "1");
+
+            // Verify Email
             Assert.Contains(
                 jwtToken.Claims,
                 c => c.Type == JwtRegisteredClaimNames.Email
                      && c.Value == "admin@example.com");
 
+            // Verify Name
             Assert.Contains(
                 jwtToken.Claims,
                 c => c.Type == ClaimTypes.Name
                      && c.Value == "Test Admin");
 
+            // Verify Role
             Assert.Contains(
                 jwtToken.Claims,
                 c => c.Type == ClaimTypes.Role
@@ -96,6 +107,7 @@ namespace ECommerce.Tests.Services
         {
             // Arrange
             var user = CreateUser();
+
             var token = _jwtService.GenerateToken(user);
 
             var validationParameters = new TokenValidationParameters
@@ -127,8 +139,16 @@ namespace ECommerce.Tests.Services
             Assert.IsType<JwtSecurityToken>(validatedToken);
 
             Assert.Equal(
+                "1",
+                principal.FindFirst(ClaimTypes.NameIdentifier)?.Value);
+
+            Assert.Equal(
                 "Admin",
                 principal.FindFirst(ClaimTypes.Role)?.Value);
+
+            Assert.Equal(
+                "Test Admin",
+                principal.FindFirst(ClaimTypes.Name)?.Value);
         }
     }
 }

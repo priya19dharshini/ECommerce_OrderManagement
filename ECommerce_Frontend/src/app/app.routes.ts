@@ -8,11 +8,14 @@ import { ProductList } from './components/products/product-list/product-list';
 import { ProductForm } from './components/products/product-form/product-form';
 import { ProductDetails } from './components/products/product-details/product-details';
 
+import { Cart } from './components/cart/cart/cart';
+
 import { Register } from './components/auth/register/register';
 import { Login } from './components/auth/login/login';
 
 import { authGuard } from './guards/auth-guard';
 import { roleGuard } from './guards/role-guard';
+
 export const routes: Routes = [
   { path: '', redirectTo: 'register', pathMatch: 'full' },
 
@@ -55,6 +58,14 @@ export const routes: Routes = [
     path: 'products/details/:id',
     component: ProductDetails,
     canActivate: [authGuard]
+  },
+
+  // Customer-only Shopping Cart
+  {
+    path: 'cart',
+    component: Cart,
+    canActivate: [authGuard, roleGuard],
+    data: { role: 'Customer' }
   },
 
   { path: '**', redirectTo: 'register' }

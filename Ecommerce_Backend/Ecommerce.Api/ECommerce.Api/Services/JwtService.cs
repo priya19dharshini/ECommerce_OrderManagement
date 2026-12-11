@@ -1,3 +1,4 @@
+
 using ECommerce.Api.Entities;
 using ECommerce.Api.Services.Interfaces;
 using ECommerce.Api.Settings;
@@ -31,6 +32,11 @@ namespace ECommerce.Api.Services
             {
                 new Claim(
                     JwtRegisteredClaimNames.Sub,
+                    user.UserId.ToString()),
+
+                // Used by CartController to identify the logged-in user
+                new Claim(
+                    ClaimTypes.NameIdentifier,
                     user.UserId.ToString()),
 
                 new Claim(

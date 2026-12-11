@@ -1,0 +1,163 @@
+
+<div class="cart-page">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h2>Shopping Cart</h2>
+      <p>Review and manage your selected products.</p>
+    </div>
+
+    <a routerLink="/products" class="cart-btn secondary-btn">
+      <i class="bi bi-arrow-left"></i>
+      Continue Shopping
+    </a>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="isLoading" class="loading-message">
+    Loading your shopping cart...
+  </div>
+
+  <!-- Error Message -->
+  <div *ngIf="errorMessage" class="alert alert-danger">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Success Message -->
+  <div *ngIf="successMessage" class="alert alert-success">
+    {{ successMessage }}
+  </div>
+
+  <!-- Empty Cart -->
+  <div
+    *ngIf="!isLoading && cart && cart.items.length === 0"
+    class="empty-cart">
+
+    <i class="bi bi-cart-x"></i>
+
+    <h3>Your Cart is Empty</h3>
+
+    <p>You haven't added any products to your cart yet.</p>
+
+    <a routerLink="/products" class="cart-btn primary-btn">
+      Browse Products
+    </a>
+
+  </div>
+
+  <!-- Cart Content -->
+  <div
+    *ngIf="!isLoading && cart && cart.items.length > 0"
+    class="cart-content">
+
+    <!-- Cart Items -->
+    <div class="cart-items-section">
+
+      <h3>Cart Items ({{ cart.totalItems }})</h3>
+
+      <div class="cart-item" *ngFor="let item of cart.items">
+
+        <!-- Product Information -->
+        <div class="cart-item-info">
+
+          <h4>{{ item.productName }}</h4>
+
+          <p>
+            Product ID: {{ item.productId }}
+          </p>
+
+          <span class="unit-price">
+            {{ item.unitPrice | currency:'INR':'symbol':'1.2-2' }}
+          </span>
+
+        </div>
+
+        <!-- Quantity Controls -->
+        <div class="quantity-section">
+
+          <label>Quantity</label>
+
+          <div class="quantity-controls">
+
+            <button
+              type="button"
+              (click)="updateQuantity(item.productId, item.quantity - 1)"
+              [disabled]="item.quantity <= 1">
+              −
+            </button>
+
+            <span>{{ item.quantity }}</span>
+
+            <button
+              type="button"
+              (click)="updateQuantity(item.productId, item.quantity + 1)"
+              [disabled]="item.quantity >= item.availableStock">
+              +
+            </button>
+
+          </div>
+
+          <small>
+            Available: {{ item.availableStock }}
+          </small>
+
+        </div>
+
+        <!-- Subtotal -->
+        <div class="subtotal-section">
+
+          <label>Subtotal</label>
+
+          <strong>
+            {{ item.subtotal | currency:'INR':'symbol':'1.2-2' }}
+          </strong>
+
+        </div>
+
+        <!-- Remove Button -->
+        <button
+          type="button"
+          class="remove-btn"
+          (click)="removeItem(item.productId)">
+
+          <i class="bi bi-trash"></i>
+          Remove
+
+        </button>
+
+      </div>
+
+    </div>
+
+    <!-- Cart Summary -->
+    <div class="cart-summary">
+
+      <h3>Order Summary</h3>
+
+      <div class="summary-row">
+        <span>Total Items</span>
+        <strong>{{ cart.totalItems }}</strong>
+      </div>
+
+      <div class="summary-row total-row">
+        <span>Total Amount</span>
+
+        <strong>
+          {{ cart.totalAmount | currency:'INR':'symbol':'1.2-2' }}
+        </strong>
+      </div>
+
+      <p class="summary-note">
+        Your cart total is calculated using the current product prices.
+      </p>
+
+      <a routerLink="/products" class="cart-btn primary-btn">
+        Continue Shopping
+      </a>
+
+    </div>
+
+  </div>
+
+</div>
