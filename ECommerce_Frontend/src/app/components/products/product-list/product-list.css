@@ -1,9 +1,17 @@
 
+/* =====================================
+   Main Product Page
+===================================== */
+
 .product-page {
-  padding: 25px;
+  padding: 28px;
   min-height: 100vh;
   background-color: #f5f7fb;
 }
+
+/* =====================================
+   Page Header
+===================================== */
 
 .page-header {
   display: flex;
@@ -24,13 +32,20 @@
   margin: 0;
 }
 
+/* =====================================
+   Add Product Button
+===================================== */
+
 .add-btn {
+  display: inline-block;
   background-color: #2563eb;
   color: white;
   text-decoration: none;
-  padding: 11px 20px;
+  padding: 10px 18px;
+  border: none;
   border-radius: 7px;
   font-weight: 600;
+  cursor: pointer;
   transition: background-color 0.2s;
 }
 
@@ -38,15 +53,19 @@
   background-color: #1d4ed8;
 }
 
+/* =====================================
+   Product Card
+===================================== */
+
 .product-card {
   background-color: white;
-  border-radius: 10px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+  border-radius: 12px;
+  box-shadow: 0 3px 15px rgba(0, 0, 0, 0.05);
   overflow: hidden;
 }
 
 .card-header-custom {
-  padding: 18px 22px;
+  padding: 20px 24px;
   border-bottom: 1px solid #e9edf2;
 }
 
@@ -58,11 +77,150 @@
 }
 
 .card-body-custom {
+  padding: 24px;
+}
+
+/* =====================================
+   Search and Filter Section
+===================================== */
+
+.filter-section {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  align-items: end;
+  margin-bottom: 25px;
   padding: 22px;
+  background-color: #f8fafc;
+  border: 1px solid #e8edf3;
+  border-radius: 10px;
+}
+
+.filter-group {
+  min-width: 0;
+}
+
+.filter-group label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.filter-group input,
+.filter-group select {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  height: 42px;
+  padding: 9px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background-color: white;
+  color: #334155;
+  font-size: 14px;
+  outline: none;
+}
+
+.filter-group input:focus,
+.filter-group select:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+/* Filter Buttons */
+
+.filter-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.filter-actions .add-btn {
+  min-height: 38px;
+}
+
+/* =====================================
+   General Action Buttons
+===================================== */
+
+.action-btn {
+  display: inline-block;
+  border: none;
+  border-radius: 6px;
+  padding: 9px 13px;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  margin-right: 5px;
+  transition: background-color 0.2s;
+}
+
+.view-btn {
+  background-color: #dbeafe;
+  color: #1d4ed8;
+}
+
+.view-btn:hover {
+  background-color: #bfdbfe;
+}
+
+.edit-btn {
+  background-color: #e0e7ff;
+  color: #4338ca;
+}
+
+.edit-btn:hover {
+  background-color: #c7d2fe;
+}
+
+.delete-btn {
+  background-color: #fee2e2;
+  color: #b91c1c;
+}
+
+.delete-btn:hover {
+  background-color: #fecaca;
+}
+
+.apply-btn {
+  background-color: #e0e7ff;
+  color: #4338ca;
+}
+
+.apply-btn:hover {
+  background-color: #c7d2fe;
+}
+
+.clear-btn {
+  background-color: #e2e8f0;
+  color: #475569;
+}
+
+.clear-btn:hover {
+  background-color: #cbd5e1;
+}
+
+.action-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* =====================================
+   Product Table
+===================================== */
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
 }
 
 .product-table {
   width: 100%;
+  min-width: 750px;
   border-collapse: collapse;
 }
 
@@ -71,17 +229,21 @@
   color: #64748b;
   font-size: 13px;
   font-weight: 700;
-  padding: 14px;
+  padding: 15px;
   text-align: left;
   white-space: nowrap;
 }
 
 .product-table td {
-  padding: 15px 14px;
+  padding: 15px;
   border-bottom: 1px solid #edf0f4;
   color: #475569;
   font-size: 14px;
   vertical-align: middle;
+}
+
+.product-table tbody tr:hover {
+  background-color: #fafcff;
 }
 
 .product-name {
@@ -89,8 +251,22 @@
   color: #263238 !important;
 }
 
+.price-cell {
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.action-cell {
+  white-space: nowrap;
+}
+
+/* =====================================
+   Product Status
+===================================== */
+
 .active-badge,
 .inactive-badge {
+  display: inline-block;
   padding: 5px 11px;
   border-radius: 20px;
   font-size: 12px;
@@ -107,35 +283,9 @@
   color: #b91c1c;
 }
 
-.action-btn {
-  display: inline-block;
-  border: none;
-  border-radius: 5px;
-  padding: 7px 12px;
-  font-size: 12px;
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-  margin-right: 6px;
-}
-
-.edit-btn {
-  background-color: #dbeafe;
-  color: #1d4ed8;
-}
-
-.delete-btn {
-  background-color: #fee2e2;
-  color: #b91c1c;
-}
-
-.edit-btn:hover {
-  background-color: #bfdbfe;
-}
-
-.delete-btn:hover {
-  background-color: #fecaca;
-}
+/* =====================================
+   Loading, Error and Empty States
+===================================== */
 
 .loading-message,
 .empty-state {
@@ -157,18 +307,81 @@
   border-radius: 6px;
 }
 
-@media (max-width: 768px) {
+/* =====================================
+   Pagination
+===================================== */
+
+.pagination-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-top: 22px;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.pagination-buttons {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.page-number {
+  font-weight: 600;
+  color: #334155;
+}
+
+.total-products {
+  font-weight: 600;
+}
+
+/* =====================================
+   Tablet Responsive
+===================================== */
+
+@media (max-width: 992px) {
+  .filter-section {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* =====================================
+   Mobile Responsive
+===================================== */
+
+@media (max-width: 576px) {
+
+  .product-page {
+    padding: 14px;
+  }
+
   .page-header {
     align-items: flex-start;
     flex-direction: column;
     gap: 15px;
   }
 
-  .product-page {
+  .card-body-custom {
+    padding: 14px;
+  }
+
+  .filter-section {
+    grid-template-columns: 1fr;
     padding: 15px;
   }
 
-  .card-body-custom {
-    padding: 12px;
+  .filter-actions {
+    grid-column: auto;
+  }
+
+  .pagination-section {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .pagination-buttons {
+    flex-wrap: wrap;
   }
 }

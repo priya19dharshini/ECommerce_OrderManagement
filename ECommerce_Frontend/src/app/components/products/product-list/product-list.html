@@ -3,7 +3,6 @@
 
   <!-- Page Header -->
   <div class="page-header">
-
     <div>
       <h2 class="page-title">
         {{ isAdmin ? 'Product Management' : 'Browse Products' }}
@@ -17,15 +16,14 @@
       </p>
     </div>
 
-    <!-- Admin Only: Add Product -->
     @if (isAdmin) {
       <a routerLink="/products/add" class="add-btn">
         + Add Product
       </a>
     }
-
   </div>
 
+  <!-- Product Card -->
   <div class="product-card">
 
     <div class="card-header-custom">
@@ -35,6 +33,124 @@
     </div>
 
     <div class="card-body-custom">
+
+      <!-- Search and Filters -->
+      <div class="filter-section">
+
+        <!-- Search -->
+        <div class="filter-group">
+          <label for="searchText">Search Product</label>
+
+          <input
+            id="searchText"
+            type="text"
+            placeholder="Enter product name..."
+            [(ngModel)]="searchText"
+            (keyup.enter)="onSearch()">
+        </div>
+
+        <!-- Minimum Price -->
+        <div class="filter-group">
+          <label for="minPrice">Minimum Price</label>
+
+          <input
+            id="minPrice"
+            type="number"
+            placeholder="Minimum price"
+            min="0"
+            [(ngModel)]="minPrice">
+        </div>
+
+        <!-- Maximum Price -->
+        <div class="filter-group">
+          <label for="maxPrice">Maximum Price</label>
+
+          <input
+            id="maxPrice"
+            type="number"
+            placeholder="Maximum price"
+            min="0"
+            [(ngModel)]="maxPrice">
+        </div>
+
+        <!-- Category -->
+        <div class="filter-group">
+          <label for="categoryId">Category</label>
+
+          <select
+            id="categoryId"
+            [(ngModel)]="categoryId">
+
+            <option [ngValue]="null">All Categories</option>
+
+            <option
+              *ngFor="let category of categories"
+              [ngValue]="category.categoryId">
+
+              {{ category.categoryName }}
+
+            </option>
+
+          </select>
+        </div>
+
+        <!-- Sort By -->
+        <div class="filter-group">
+          <label for="sortBy">Sort By</label>
+
+          <select
+            id="sortBy"
+            [(ngModel)]="sortBy"
+            (change)="onSortChange()">
+
+            <option value="ProductName">Product Name</option>
+            <option value="Price">Price</option>
+
+          </select>
+        </div>
+
+        <!-- Sort Order -->
+        <div class="filter-group">
+          <label for="sortOrder">Sort Order</label>
+
+          <select
+            id="sortOrder"
+            [(ngModel)]="sortOrder"
+            (change)="onSortChange()">
+
+            <option value="asc">Ascending</option>
+            <option value="desc">Descending</option>
+
+          </select>
+        </div>
+
+        <!-- Filter Buttons -->
+        <div class="filter-actions">
+
+          <button
+            type="button"
+            class="add-btn"
+            (click)="onSearch()">
+            Search
+          </button>
+
+          <button
+            type="button"
+            class="action-btn apply-btn"
+            (click)="onFilter()">
+            Apply Filters
+          </button>
+
+          <button
+            type="button"
+            class="action-btn clear-btn"
+            (click)="clearFilters()">
+            Clear
+          </button>
+
+        </div>
+
+      </div>
 
       <!-- Loading -->
       <div *ngIf="isLoading" class="loading-message">
@@ -52,7 +168,7 @@
         class="empty-state">
 
         <h5>No Products Found</h5>
-        <p>No products are currently available.</p>
+        <p>Try changing your search or filter criteria.</p>
 
       </div>
 
@@ -93,7 +209,7 @@
                 {{ product.categoryName || 'N/A' }}
               </td>
 
-              <td>
+              <td class="price-cell">
                 {{ product.price | currency:'INR':'symbol':'1.2-2' }}
               </td>
 
@@ -107,16 +223,14 @@
                 </span>
               </td>
 
-              <td>
+              <td class="action-cell">
 
-                <!-- Available to Admin and Customer -->
                 <a
                   [routerLink]="['/products/details', product.productId]"
                   class="action-btn view-btn">
                   View
                 </a>
 
-                <!-- Admin Only -->
                 @if (isAdmin) {
 
                   <a
@@ -144,8 +258,42 @@
 
       </div>
 
-    </div>
+      <!-- Pagination -->
+      <div
+        class="pagination-section"
+        *ngIf="!isLoading && !errorMessage && totalPages > 0">
 
+        <span class="total-products">
+          Total Products: {{ totalCount }}
+        </span>
+
+        <div class="pagination-buttons">
+
+          <button
+            type="button"
+            class="action-btn view-btn"
+            [disabled]="currentPage === 1"
+            (click)="goToPage(currentPage - 1)">
+            Previous
+          </button>
+
+          <span class="page-number">
+            Page {{ currentPage }} of {{ totalPages }}
+          </span>
+
+          <button
+            type="button"
+            class="action-btn view-btn"
+            [disabled]="currentPage === totalPages"
+            (click)="goToPage(currentPage + 1)">
+            Next
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
   </div>
 
 </div>
