@@ -18,14 +18,46 @@ public class ProductsController : ControllerBase
     }
 
     // GET: api/products
-    // Public access
+    // Public access - Product search, filters, sorting and pagination
     [HttpGet]
-    public async Task<IActionResult> GetAll(
+    public async Task<IActionResult> Search(
+        [FromQuery] ProductQueryDto query,
         CancellationToken cancellationToken)
     {
-        var products = await _service.GetAllAsync(cancellationToken);
+        if (query.MinPrice.HasValue &&
+            query.MaxPrice.HasValue &&
+            query.MinPrice > query.MaxPrice)
+        {
+            return BadRequest(new
+            {
+                message = "Minimum price cannot be greater than maximum price."
+            });
+        }
 
-        return Ok(products);
+        if (!string.IsNullOrWhiteSpace(query.SortBy) &&
+            !query.SortBy.Equals("Price", StringComparison.OrdinalIgnoreCase) &&
+            !query.SortBy.Equals("ProductName", StringComparison.OrdinalIgnoreCase))
+        {
+            return BadRequest(new
+            {
+                message = "SortBy must be Price or ProductName."
+            });
+        }
+
+        if (!string.IsNullOrWhiteSpace(query.SortOrder) &&
+            !query.SortOrder.Equals("asc", StringComparison.OrdinalIgnoreCase) &&
+            !query.SortOrder.Equals("desc", StringComparison.OrdinalIgnoreCase))
+        {
+            return BadRequest(new
+            {
+                message = "SortOrder must be asc or desc."
+            });
+        }
+
+        var result = await _service.SearchAsync(
+            query, cancellationToken);
+
+        return Ok(result);
     }
 
     // GET: api/products/{id}

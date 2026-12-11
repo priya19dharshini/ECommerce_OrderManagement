@@ -97,31 +97,35 @@ builder.Services.AddAuthorization();
 var app = builder.Build();
 
 // Database Connection Check and Admin Seeding
-using (var scope = app.Services.CreateScope())
+// Skip database initialization during integration tests.
+if (!app.Environment.IsEnvironment("Testing"))
 {
-    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-
-    try
+    using (var scope = app.Services.CreateScope())
     {
-        var isConnected = await db.Database.CanConnectAsync();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
-        Console.WriteLine($"Database connected: {isConnected}");
-
-        if (isConnected)
+        try
         {
-            await AdminSeeder.SeedAdminAsync(
-                db,
-                app.Configuration);
+            var isConnected = await db.Database.CanConnectAsync();
 
-            Console.WriteLine("Admin seeding completed.");
+            Console.WriteLine($"Database connected: {isConnected}");
+
+            if (isConnected)
+            {
+                await AdminSeeder.SeedAdminAsync(
+                    db,
+                    app.Configuration);
+
+                Console.WriteLine("Admin seeding completed.");
+            }
         }
-    }
-    catch (Exception ex)
-    {
-        Console.WriteLine(
-            $"Database initialization failed: {ex.Message}");
+        catch (Exception ex)
+        {
+            Console.WriteLine(
+                $"Database initialization failed: {ex.Message}");
 
-        throw;
+            throw;
+        }
     }
 }
 

@@ -1,4 +1,5 @@
 
+using ECommerce.Api.DTOs.Common;
 using ECommerce.Api.DTOs.Product;
 using ECommerce.Api.Models;
 using ECommerce.Api.Repositories.Interfaces;
@@ -34,6 +35,25 @@ public class ProductService : IProductService
         return product == null ? null : MapToResponse(product);
     }
 
+    public async Task<PagedResult<ProductResponseDto>> SearchAsync(
+        ProductQueryDto query,
+        CancellationToken cancellationToken)
+    {
+        var result = await _repository.SearchAsync(
+            query, cancellationToken);
+
+        return new PagedResult<ProductResponseDto>
+        {
+            Items = result.Items
+                .Select(MapToResponse)
+                .ToList(),
+
+            TotalCount = result.TotalCount,
+            Page = result.Page,
+            PageSize = result.PageSize
+        };
+    }
+
     public async Task<ProductResponseDto> CreateAsync(
         ProductCreateDto dto,
         CancellationToken cancellationToken)
@@ -58,7 +78,6 @@ public class ProductService : IProductService
 
         await _repository.AddAsync(product, cancellationToken);
 
-        // Reload the product to retrieve its category navigation property.
         var savedProduct = await _repository.GetByIdAsync(
             product.ProductId, cancellationToken);
 

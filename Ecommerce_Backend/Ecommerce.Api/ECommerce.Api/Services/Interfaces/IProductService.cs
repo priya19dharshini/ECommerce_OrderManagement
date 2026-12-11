@@ -1,4 +1,4 @@
-
+using ECommerce.Api.DTOs.Common;
 using ECommerce.Api.DTOs.Product;
 
 namespace ECommerce.Api.Services.Interfaces;
@@ -10,6 +10,10 @@ public interface IProductService
 
     Task<ProductResponseDto?> GetByIdAsync(
         int id,
+        CancellationToken cancellationToken);
+
+    Task<PagedResult<ProductResponseDto>> SearchAsync(
+        ProductQueryDto query,
         CancellationToken cancellationToken);
 
     Task<ProductResponseDto> CreateAsync(

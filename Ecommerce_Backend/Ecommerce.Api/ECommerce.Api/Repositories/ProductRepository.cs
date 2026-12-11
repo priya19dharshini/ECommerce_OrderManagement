@@ -1,5 +1,7 @@
 
 using ECommerce.Api.Data;
+using ECommerce.Api.DTOs.Common;
+using ECommerce.Api.DTOs.Product;
 using ECommerce.Api.Models;
 using ECommerce.Api.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -34,6 +36,88 @@ public class ProductRepository : IProductRepository
             .FirstOrDefaultAsync(
                 p => p.ProductId == id,
                 cancellationToken);
+    }
+
+    public async Task<PagedResult<Product>> SearchAsync(
+        ProductQueryDto query,
+        CancellationToken cancellationToken)
+    {
+        // Start with active products only.
+        IQueryable<Product> products = _context.Products
+            .AsNoTracking()
+            .Where(p => p.IsActive);
+
+        // 1. Keyword search
+        if (!string.IsNullOrWhiteSpace(query.Search))
+        {
+            string keyword = query.Search.Trim();
+
+            products = products.Where(p =>
+                p.ProductName.Contains(keyword));
+        }
+
+        // 2. Category filtering
+        if (query.CategoryId.HasValue)
+        {
+            products = products.Where(p =>
+                p.CategoryId == query.CategoryId.Value);
+        }
+
+        // 3. Minimum price filtering
+        if (query.MinPrice.HasValue)
+        {
+            products = products.Where(p =>
+                p.Price >= query.MinPrice.Value);
+        }
+
+        // 4. Maximum price filtering
+        if (query.MaxPrice.HasValue)
+        {
+            products = products.Where(p =>
+                p.Price <= query.MaxPrice.Value);
+        }
+
+        // Count before pagination.
+        int totalCount = await products.CountAsync(
+            cancellationToken);
+
+        // 5. Sorting
+        bool descending =
+            query.SortOrder.Equals(
+                "desc",
+                StringComparison.OrdinalIgnoreCase);
+
+        products = query.SortBy.ToLowerInvariant() switch
+        {
+            "price" => descending
+                ? products.OrderByDescending(p => p.Price)
+                : products.OrderBy(p => p.Price),
+
+            "productname" => descending
+                ? products.OrderByDescending(p => p.ProductName)
+                : products.OrderBy(p => p.ProductName),
+
+            _ => products.OrderBy(p => p.ProductName)
+        };
+
+        // 6. Pagination
+        int page = Math.Max(1, query.Page);
+        int pageSize = Math.Clamp(query.PageSize, 1, 100);
+
+        List<Product> items = await products
+            .Include(p => p.Category)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync(cancellationToken);
+
+        // 7. Return paged result
+        return new PagedResult<Product>
+        {
+            Items = items,
+            TotalCount = totalCount,
+            Page = page,
+            PageSize = pageSize
+        };
     }
 
     public async Task<bool> CategoryExistsAsync(

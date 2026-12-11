@@ -3,6 +3,7 @@ using ECommerce.Api.Data;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -43,12 +44,15 @@ namespace ECommerce.Tests
 
             builder.ConfigureServices(services =>
             {
-                // Remove existing database registrations
+                // Remove the existing DbContext registrations.
                 services.RemoveAll<AppDbContext>();
-
                 services.RemoveAll<DbContextOptions<AppDbContext>>();
 
-                // Register isolated InMemory database
+                // Remove the SQL Server provider configuration.
+                services.RemoveAll<
+                    IDbContextOptionsConfiguration<AppDbContext>>();
+
+                // Register an isolated InMemory database for testing.
                 services.AddDbContext<AppDbContext>(options =>
                 {
                     options.UseInMemoryDatabase(_databaseName);
