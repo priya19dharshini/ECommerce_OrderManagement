@@ -1,0 +1,172 @@
+
+<div class="register-container">
+
+  <div class="register-card">
+
+    <h2>Create Account</h2>
+
+    <p class="subtitle">
+      Register for E-Commerce Order Management
+    </p>
+
+    <!-- Success Message -->
+    @if (successMessage) {
+      <p class="success">
+        {{ successMessage }}
+      </p>
+    }
+
+    <!-- Error Message -->
+    @if (errorMessage) {
+      <p class="error">
+        {{ errorMessage }}
+      </p>
+    }
+
+    <form
+      [formGroup]="registerForm"
+      (ngSubmit)="onSubmit()"
+    >
+
+      <!-- Name -->
+      <div class="form-group">
+
+        <label>Full Name</label>
+
+        <input
+          type="text"
+          formControlName="name"
+          placeholder="Enter your full name"
+        />
+
+        @if (
+          registerForm.get('name')?.touched &&
+          registerForm.get('name')?.hasError('required')
+        ) {
+          <small class="error">
+            Name is required.
+          </small>
+        }
+
+        @if (
+          registerForm.get('name')?.touched &&
+          (registerForm.get('name')?.hasError('minlength') ||
+           registerForm.get('name')?.hasError('maxlength'))
+        ) {
+          <small class="error">
+            Name must contain 2–100 characters.
+          </small>
+        }
+
+      </div>
+
+      <!-- Email -->
+      <div class="form-group">
+
+        <label>Email Address</label>
+
+        <input
+          type="email"
+          formControlName="email"
+          placeholder="Enter your email"
+        />
+
+        @if (
+          registerForm.get('email')?.touched &&
+          registerForm.get('email')?.hasError('required')
+        ) {
+          <small class="error">
+            Email is required.
+          </small>
+        }
+
+        @if (
+          registerForm.get('email')?.touched &&
+          registerForm.get('email')?.hasError('email')
+        ) {
+          <small class="error">
+            Please enter a valid email address.
+          </small>
+        }
+
+      </div>
+
+      <!-- Password -->
+      <div class="form-group">
+
+        <label>Password</label>
+
+        <input
+          type="password"
+          formControlName="password"
+          placeholder="Enter password"
+        />
+
+        @if (
+          registerForm.get('password')?.touched &&
+          registerForm.get('password')?.hasError('required')
+        ) {
+          <small class="error">
+            Password is required.
+          </small>
+        }
+
+        @if (
+          registerForm.get('password')?.touched &&
+          (registerForm.get('password')?.hasError('minlength') ||
+           registerForm.get('password')?.hasError('maxlength'))
+        ) {
+          <small class="error">
+            Password must contain 8–100 characters.
+          </small>
+        }
+
+      </div>
+
+      <!-- Confirm Password -->
+      <div class="form-group">
+
+        <label>Confirm Password</label>
+
+        <input
+          type="password"
+          formControlName="confirmPassword"
+          placeholder="Confirm password"
+        />
+
+        @if (
+          registerForm.get('confirmPassword')?.touched &&
+          registerForm.get('confirmPassword')?.hasError('required')
+        ) {
+          <small class="error">
+            Please confirm your password.
+          </small>
+        }
+
+        @if (isPasswordMismatch()) {
+          <small class="error">
+            Passwords do not match.
+          </small>
+        }
+
+      </div>
+
+      <!-- Register Button -->
+      <button
+        type="submit"
+        [disabled]="isLoading"
+      >
+        {{ isLoading ? 'Registering...' : 'Register' }}
+      </button>
+
+    </form>
+
+    <!-- Login Navigation -->
+    <p class="login-link">
+      Already have an account?
+      <a routerLink="/login">Login</a>
+    </p>
+
+  </div>
+
+</div>

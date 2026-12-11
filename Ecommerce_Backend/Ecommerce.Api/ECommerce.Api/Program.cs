@@ -96,19 +96,32 @@ builder.Services.AddAuthorization();
 // Build Application
 var app = builder.Build();
 
-// Database Connection Check
+// Database Connection Check and Admin Seeding
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
     try
     {
-        Console.WriteLine(
-            $"Database connected: {db.Database.CanConnect()}");
+        var isConnected = await db.Database.CanConnectAsync();
+
+        Console.WriteLine($"Database connected: {isConnected}");
+
+        if (isConnected)
+        {
+            await AdminSeeder.SeedAdminAsync(
+                db,
+                app.Configuration);
+
+            Console.WriteLine("Admin seeding completed.");
+        }
     }
     catch (Exception ex)
     {
-        Console.WriteLine($"Database connection failed: {ex.Message}");
+        Console.WriteLine(
+            $"Database initialization failed: {ex.Message}");
+
+        throw;
     }
 }
 
