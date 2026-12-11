@@ -1,44 +1,104 @@
 
 <aside class="sidebar">
+
   <div class="sidebar-title">
     E-Commerce
   </div>
 
+  <!-- ADMIN MENU -->
+  @if (isAdmin) {
+
+    <div class="menu-section">
+
+      <p class="menu-heading">MAIN MENU</p>
+
+      <button
+        routerLink="/categories"
+        (click)="selectMenu('Dashboard')">
+        <span>⌂</span>
+        Dashboard
+      </button>
+
+      <p class="menu-heading">MANAGEMENT</p>
+
+      <button
+        routerLink="/categories"
+        (click)="selectMenu('Categories')">
+        <span>▦</span>
+        Categories
+      </button>
+
+      <button
+        routerLink="/products"
+        (click)="selectMenu('Products')">
+        <span>□</span>
+        Products
+      </button>
+
+      <button (click)="selectMenu('Orders')">
+        <span>▤</span>
+        Orders
+      </button>
+
+      <button (click)="selectMenu('Inventory')">
+        <span>▣</span>
+        Inventory
+      </button>
+
+      <p class="menu-heading">OTHER</p>
+
+      <button (click)="selectMenu('Settings')">
+        <span>⚙</span>
+        Settings
+      </button>
+
+    </div>
+  }
+
+  <!-- CUSTOMER MENU -->
+  @if (isCustomer) {
+
+    <div class="menu-section">
+
+      <p class="menu-heading">MAIN MENU</p>
+
+      <button
+        routerLink="/products"
+        (click)="selectMenu('Home')">
+        <span>⌂</span>
+        Home
+      </button>
+
+      <p class="menu-heading">SHOPPING</p>
+
+      <button
+        routerLink="/products"
+        (click)="selectMenu('Browse Products')">
+        <span>□</span>
+        Browse Products
+      </button>
+
+      <button (click)="selectMenu('My Orders')">
+        <span>▤</span>
+        My Orders
+      </button>
+
+      <p class="menu-heading">ACCOUNT</p>
+
+      <button (click)="selectMenu('My Profile')">
+        <span>♙</span>
+        My Profile
+      </button>
+
+    </div>
+  }
+
+  <!-- LOGOUT -->
   <div class="menu-section">
-    <p class="menu-heading">MAIN MENU</p>
-
-    <button routerLink="/" (click)="selectMenu('Dashboard')">
-      <span>⌂</span>
-      Dashboard
-    </button>
-
-    <p class="menu-heading">MANAGEMENT</p>
-
-    <button routerLink="/categories" (click)="selectMenu('Categories')">
-      <span>▦</span>
-      Categories
-    </button>
-
-    <button routerLink="/products" (click)="selectMenu('Products')">
-      <span>□</span>
-      Products
-    </button>
-
-    <button (click)="selectMenu('Orders')">
-      <span>▤</span>
-      Orders
-    </button>
-
-    <button (click)="selectMenu('Inventory')">
-      <span>▣</span>
-      Inventory
-    </button>
-
-    <p class="menu-heading">OTHER</p>
-
-    <button (click)="selectMenu('Settings')">
-      <span>⚙</span>
-      Settings
+    <button (click)="logout()">
+      <span>⇥</span>
+      Logout
     </button>
   </div>
+
 </aside>

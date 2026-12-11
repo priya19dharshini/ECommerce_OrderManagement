@@ -1,5 +1,8 @@
-import { Component, Output, EventEmitter } from '@angular/core';
-import { RouterLink } from '@angular/router';
+
+import { Component, Output, EventEmitter, inject } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { TokenService } from '../../../services/token.service';
+
 @Component({
   selector: 'app-navbar',
   standalone: true,
@@ -11,7 +14,18 @@ export class Navbar {
 
   @Output() menuSelected = new EventEmitter<string>();
 
+  private tokenService = inject(TokenService);
+  private router = inject(Router);
+
+  isAdmin = this.tokenService.isAdmin();
+  isCustomer = this.tokenService.isCustomer();
+
   selectMenu(menu: string): void {
     this.menuSelected.emit(menu);
+  }
+
+  logout(): void {
+    this.tokenService.removeToken();
+    this.router.navigate(['/login']);
   }
 }

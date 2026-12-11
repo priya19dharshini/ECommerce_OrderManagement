@@ -3,6 +3,7 @@
 
   <!-- Page Header -->
   <div class="page-header">
+
     <div>
       <h2>Product Details</h2>
       <p>View complete information about this product.</p>
@@ -12,6 +13,7 @@
       <i class="bi bi-arrow-left"></i>
       Back to Products
     </a>
+
   </div>
 
   <!-- Loading Message -->
@@ -29,8 +31,10 @@
 
     <!-- Product Header -->
     <div class="details-card-header">
+
       <div>
         <h3>{{ product.productName }}</h3>
+
         <span class="product-id">
           Product ID: {{ product.productId }}
         </span>
@@ -40,8 +44,11 @@
         class="status-badge"
         [class.active]="product.isActive"
         [class.inactive]="!product.isActive">
+
         {{ product.isActive ? 'Active' : 'Inactive' }}
+
       </span>
+
     </div>
 
     <hr>
@@ -83,18 +90,26 @@
     <!-- Action Buttons -->
     <div class="details-actions">
 
-      <a
-        [routerLink]="['/products/edit', product.productId]"
-        class="details-btn primary-btn">
-        <i class="bi bi-pencil-square"></i>
-        Edit Product
-      </a>
+      <!-- Admin Only: Edit Product -->
+      @if (isAdmin) {
+        <a
+          [routerLink]="['/products/edit', product.productId]"
+          class="details-btn primary-btn">
 
+          <i class="bi bi-pencil-square"></i>
+          Edit Product
+
+        </a>
+      }
+
+      <!-- Both Admin and Customer -->
       <a
         routerLink="/products"
         class="details-btn secondary-btn">
+
         <i class="bi bi-arrow-left"></i>
         Back to Products
+
       </a>
 
     </div>

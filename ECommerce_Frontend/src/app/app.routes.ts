@@ -1,22 +1,61 @@
 
 import { Routes } from '@angular/router';
+
 import { CategoryList } from './components/categories/category-list/category-list';
 import { CategoryForm } from './components/categories/category-form/category-form';
+
 import { ProductList } from './components/products/product-list/product-list';
 import { ProductForm } from './components/products/product-form/product-form';
 import { ProductDetails } from './components/products/product-details/product-details';
 
+import { Register } from './components/auth/register/register';
+import { Login } from './components/auth/login/login';
+
+import { authGuard } from './guards/auth-guard';
+import { roleGuard } from './guards/role-guard';
 export const routes: Routes = [
-  { path: '', redirectTo: 'categories', pathMatch: 'full' },
+  { path: '', redirectTo: 'register', pathMatch: 'full' },
 
-  { path: 'categories', component: CategoryList },
-  { path: 'categories/add', component: CategoryForm },
-  { path: 'categories/edit/:id', component: CategoryForm },
+  // Public routes
+  { path: 'register', component: Register },
+  { path: 'login', component: Login },
 
-  { path: 'products', component: ProductList },
-  { path: 'products/add', component: ProductForm },
-  { path: 'products/edit/:id', component: ProductForm },
-  { path: 'products/details/:id', component: ProductDetails },
+  // Protected routes
+  {
+    path: 'categories',
+    component: CategoryList,
+    canActivate: [authGuard]
+  },
+  {
+    path: 'categories/add',
+    component: CategoryForm,
+    canActivate: [authGuard]
+  },
+  {
+    path: 'categories/edit/:id',
+    component: CategoryForm,
+    canActivate: [authGuard]
+  },
+  {
+    path: 'products',
+    component: ProductList,
+    canActivate: [authGuard]
+  },
+  {
+    path: 'products/add',
+    component: ProductForm,
+    canActivate: [authGuard]
+  },
+  {
+    path: 'products/edit/:id',
+    component: ProductForm,
+    canActivate: [authGuard]
+  },
+  {
+    path: 'products/details/:id',
+    component: ProductDetails,
+    canActivate: [authGuard]
+  },
 
-  { path: '**', redirectTo: 'categories' }
+  { path: '**', redirectTo: 'register' }
 ];

@@ -1,9 +1,17 @@
 
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  ChangeDetectorRef,
+  inject
+} from '@angular/core';
+
 import { CommonModule } from '@angular/common';
 import { RouterLink, ActivatedRoute } from '@angular/router';
+
 import { ProductService } from '../../../services/product.service';
 import { Product } from '../../../models/product.model';
+import { TokenService } from '../../../services/token.service';
 
 @Component({
   selector: 'app-product-details',
@@ -13,6 +21,11 @@ import { Product } from '../../../models/product.model';
   styleUrl: './product-details.css'
 })
 export class ProductDetails implements OnInit {
+
+  private tokenService = inject(TokenService);
+
+  // Check whether the logged-in user is Admin
+  isAdmin = this.tokenService.isAdmin();
 
   product: Product | null = null;
 
@@ -46,6 +59,7 @@ export class ProductDetails implements OnInit {
         this.isLoading = false;
         this.cdr.detectChanges();
       },
+
       error: (error) => {
         console.error('Error loading product:', error);
         this.errorMessage = 'Unable to load product details.';

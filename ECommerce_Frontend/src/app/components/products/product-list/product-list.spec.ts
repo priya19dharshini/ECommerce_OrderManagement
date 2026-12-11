@@ -3,8 +3,10 @@ import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { of, throwError } from 'rxjs';
 import { provideRouter } from '@angular/router';
+
 import { ProductList } from './product-list';
 import { ProductService } from '../../../services/product.service';
+import { TokenService } from '../../../services/token.service';
 import { Product } from '../../../models/product.model';
 
 describe('ProductList', () => {
@@ -12,6 +14,7 @@ describe('ProductList', () => {
   let component: ProductList;
   let fixture: ComponentFixture<ProductList>;
   let productServiceMock: any;
+  let tokenServiceMock: any;
 
   const mockProducts: Product[] = [
     {
@@ -41,20 +44,27 @@ describe('ProductList', () => {
       delete: vi.fn().mockReturnValue(of(undefined))
     };
 
+    tokenServiceMock = {
+      isAdmin: vi.fn().mockReturnValue(true)
+    };
+
     await TestBed.configureTestingModule({
-  imports: [ProductList],
-  providers: [
-    provideRouter([]),
-    {
-      provide: ProductService,
-      useValue: productServiceMock
-    }
-  ]
-}).compileComponents();
+      imports: [ProductList],
+      providers: [
+        provideRouter([]),
+        {
+          provide: ProductService,
+          useValue: productServiceMock
+        },
+        {
+          provide: TokenService,
+          useValue: tokenServiceMock
+        }
+      ]
+    }).compileComponents();
 
     fixture = TestBed.createComponent(ProductList);
     component = fixture.componentInstance;
-
   });
 
   it('should create the component', () => {
@@ -96,7 +106,7 @@ describe('ProductList', () => {
     component.deleteProduct(1);
 
     expect(productServiceMock.delete).toHaveBeenCalledWith(1);
-    expect(productServiceMock.getAll).toHaveBeenCalled();
+    expect(productServiceMock.getAll).toHaveBeenCalledTimes(2);
 
   });
 

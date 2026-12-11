@@ -1,15 +1,21 @@
 
-<app-header
-  [appName]="appName"
-  [tagline]="tagline">
-</app-header>
+@if (!isAuthPage) {
+  <app-header
+    [appName]="appName"
+    [tagline]="tagline">
+  </app-header>
 
-<div class="dashboard-layout">
-  <app-navbar
-    (menuSelected)="onMenuSelected($event)">
-  </app-navbar>
+  <div class="dashboard-layout">
+    <app-navbar
+      (menuSelected)="onMenuSelected($event)">
+    </app-navbar>
 
-  <main class="main-content">
+    <main class="main-content">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+} @else {
+  <main class="auth-content">
     <router-outlet></router-outlet>
   </main>
-</div>
+}

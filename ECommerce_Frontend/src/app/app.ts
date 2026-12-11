@@ -1,7 +1,15 @@
-import { Component } from '@angular/core';
+
+import { Component, OnInit } from '@angular/core';
+import {
+  Router,
+  RouterOutlet,
+  NavigationEnd
+} from '@angular/router';
+
+import { filter } from 'rxjs';
+
 import { Header } from './shared/components/header/header';
 import { Navbar } from './shared/components/navbar/navbar';
-import { RouterOutlet } from '@angular/router';
 
 @Component({
   selector: 'app-root',
@@ -10,7 +18,7 @@ import { RouterOutlet } from '@angular/router';
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
-export class App {
+export class App implements OnInit {
 
   appName = 'E-Commerce Order Management';
 
@@ -18,12 +26,31 @@ export class App {
 
   selectedMenu = '';
 
-onMenuSelected(menu: string): void {
-  this.selectedMenu = menu;
-}
-showHome = true;
-toggleHome(): void {
-  this.showHome = !this.showHome;
-}
+  isAuthPage = false;
 
+  constructor(private router: Router) {}
+
+  ngOnInit(): void {
+
+    this.updateLayout(this.router.url);
+
+    this.router.events
+      .pipe(
+        filter(event => event instanceof NavigationEnd)
+      )
+      .subscribe(event => {
+        const navigation = event as NavigationEnd;
+        this.updateLayout(navigation.urlAfterRedirects);
+      });
+  }
+
+  updateLayout(url: string): void {
+    this.isAuthPage =
+      url.startsWith('/register') ||
+      url.startsWith('/login');
+  }
+
+  onMenuSelected(menu: string): void {
+    this.selectedMenu = menu;
+  }
 }
