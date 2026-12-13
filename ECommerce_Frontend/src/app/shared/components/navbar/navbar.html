@@ -35,10 +35,13 @@
         Products
       </button>
 
-      <button (click)="selectMenu('Orders')">
-        <span>▤</span>
-        Orders
-      </button>
+      <button
+  routerLink="/admin/orders"
+  routerLinkActive="active"
+  (click)="selectMenu('Orders')">
+  <span>▤</span>
+  Orders
+</button>
 
       <button (click)="selectMenu('Inventory')">
         <span>▣</span>

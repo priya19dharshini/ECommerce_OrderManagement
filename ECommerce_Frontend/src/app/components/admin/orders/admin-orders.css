@@ -1,0 +1,400 @@
+
+/* =====================================
+   MAIN PAGE
+===================================== */
+
+:host {
+  display: block;
+  min-height: 100%;
+  background: #f4f6fb;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #263247;
+}
+
+.admin-orders-container {
+  padding: 32px;
+  max-width: 1500px;
+  margin: 0 auto;
+}
+
+/* =====================================
+   PAGE HEADER
+===================================== */
+
+.page-header {
+  margin-bottom: 28px;
+}
+
+.page-header h2 {
+  font-size: 28px;
+  font-weight: 700;
+  color: #172554;
+  margin-bottom: 8px;
+}
+
+.page-header p {
+  font-size: 14px;
+  color: #718096;
+  margin: 0;
+}
+
+/* =====================================
+   ALERT MESSAGES
+===================================== */
+
+.alert {
+  padding: 13px 16px;
+  border-radius: 8px;
+  margin-bottom: 18px;
+  font-size: 14px;
+}
+
+/* =====================================
+   STATUS FILTER
+===================================== */
+
+.filter-section {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 22px;
+  background: #fff;
+  border: 1px solid #e8edf5;
+  border-radius: 12px;
+  margin-bottom: 22px;
+  max-width: 100%;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+}
+
+.filter-section label {
+  font-weight: 600;
+  font-size: 14px;
+  color: #475569;
+}
+
+.filter-section select {
+  width: 220px;
+}
+
+/* =====================================
+   FORM CONTROLS
+===================================== */
+
+.form-select {
+  padding: 10px 14px;
+  border: 1px solid #dce3ed;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #334155;
+  background-color: #fff;
+  outline: none;
+}
+
+.form-select:focus {
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+}
+
+/* =====================================
+   ORDERS TABLE
+===================================== */
+
+.table-responsive {
+  background: #fff;
+  border: 1px solid #e8edf5;
+  border-radius: 12px;
+  overflow-x: auto;
+  margin-bottom: 28px;
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0;
+  font-size: 13px;
+  color: #475569;
+}
+
+.table thead th {
+  background: #f8faff;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  padding: 17px 15px;
+  border-bottom: 1px solid #e8edf5;
+  white-space: nowrap;
+}
+
+.table tbody td {
+  padding: 16px 15px;
+  border-bottom: 1px solid #eef1f6;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.table tbody tr:hover {
+  background: #f8faff;
+}
+
+.table tbody td:first-child {
+  font-weight: 700;
+  color: #4f46e5;
+}
+
+/* =====================================
+   ORDER STATUS BADGES
+===================================== */
+
+.badge {
+  display: inline-block;
+  padding: 7px 11px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  border: none;
+}
+
+/* Pending - Amber */
+
+.badge.status-pending {
+  background-color: #fef3c7 !important;
+  color: #92400e !important;
+}
+
+/* Paid - Blue */
+
+.badge.status-paid {
+  background-color: #dbeafe !important;
+  color: #1e40af !important;
+}
+
+/* Processing - Purple */
+
+.badge.status-processing {
+  background-color: #ede9fe !important;
+  color: #6d28d9 !important;
+}
+
+/* Shipped - Cyan */
+
+.badge.status-shipped {
+  background-color: #cffafe !important;
+  color: #155e75 !important;
+}
+
+/* Delivered - Green */
+
+.badge.status-delivered {
+  background-color: #d1fae5 !important;
+  color: #065f46 !important;
+}
+
+/* Cancelled - Red */
+
+.badge.status-cancelled {
+  background-color: #fee2e2 !important;
+  color: #991b1b !important;
+}
+
+/* =====================================
+   BUTTONS
+===================================== */
+
+.btn {
+  border: none;
+  border-radius: 7px;
+  padding: 9px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.btn-primary {
+  background: #4f46e5;
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: #4338ca;
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  background: #e9edf5;
+  color: #475569;
+}
+
+.btn-secondary:hover {
+  background: #dce3ed;
+}
+
+.btn-success {
+  background: #059669;
+  color: #fff;
+}
+
+.btn-success:hover {
+  background: #047857;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* =====================================
+   LOADING AND EMPTY STATE
+===================================== */
+
+.loading-message {
+  padding: 35px;
+  text-align: center;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.table tbody td.text-center {
+  padding: 35px;
+  color: #94a3b8;
+}
+
+/* =====================================
+   ORDER DETAILS PANEL
+===================================== */
+
+.order-details-section {
+  background: #fff;
+  border: 1px solid #e8edf5;
+  border-radius: 14px;
+  padding: 26px;
+  margin-top: 25px;
+  box-shadow: 0 4px 15px rgba(15, 23, 42, 0.05);
+}
+
+.details-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 18px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.details-header h3 {
+  font-size: 20px;
+  font-weight: 700;
+  color: #172554;
+  margin: 0;
+}
+
+/* =====================================
+   ORDER INFORMATION
+===================================== */
+
+.details-info {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 25px;
+  padding: 20px;
+  background: #f8faff;
+  border-radius: 10px;
+  margin-bottom: 25px;
+}
+
+.details-info p {
+  margin: 0;
+  font-size: 13px;
+  color: #64748b;
+  line-height: 1.6;
+}
+
+.details-info strong {
+  color: #334155;
+}
+
+/* =====================================
+   PURCHASED PRODUCTS
+===================================== */
+
+.order-details-section h4 {
+  color: #263247;
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+
+/* =====================================
+   UPDATE ORDER STATUS
+===================================== */
+
+.status-update-section {
+  max-width: 380px;
+  padding: 20px;
+  margin-top: 25px;
+  background: #f8faff;
+  border: 1px solid #e8edf5;
+  border-radius: 10px;
+}
+
+.status-update-section label {
+  display: block;
+  color: #334155;
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+
+.status-update-section .form-select {
+  width: 100%;
+}
+
+.status-update-section .btn {
+  width: 100%;
+  margin-top: 15px;
+  padding: 11px;
+}
+
+/* =====================================
+   RESPONSIVE DESIGN
+===================================== */
+
+@media (max-width: 768px) {
+
+  .admin-orders-container {
+    padding: 18px 12px;
+  }
+
+  .page-header h2 {
+    font-size: 23px;
+  }
+
+  .filter-section {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .filter-section select {
+    width: 100%;
+  }
+
+  .details-info {
+    grid-template-columns: 1fr;
+  }
+
+  .order-details-section {
+    padding: 16px;
+  }
+
+  .details-header h3 {
+    font-size: 17px;
+  }
+
+}

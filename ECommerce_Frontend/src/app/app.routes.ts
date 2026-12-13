@@ -16,6 +16,8 @@ import { OrderDetails } from './components/orders/order-details/order-details';
 import { Register } from './components/auth/register/register';
 import { Login } from './components/auth/login/login';
 import { Dashboard } from './components/admin/dashboard/dashboard';
+import { AdminOrders } from './components/admin/orders/admin-orders';
+
 import { authGuard } from './guards/auth-guard';
 import { roleGuard } from './guards/role-guard';
 
@@ -101,6 +103,13 @@ export const routes: Routes = [
 {
   path: 'admin/dashboard',
   component: Dashboard,
+  canActivate: [authGuard, roleGuard],
+  data: { role: 'Admin' }
+},
+
+{
+  path: 'admin/orders',
+  component: AdminOrders,
   canActivate: [authGuard, roleGuard],
   data: { role: 'Admin' }
 },
