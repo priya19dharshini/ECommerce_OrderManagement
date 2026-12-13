@@ -1,0 +1,106 @@
+
+<div class="orders-page">
+
+  <div class="orders-heading">
+    <div>
+      <h2>My Orders</h2>
+      <p>Track your purchases and view your order details.</p>
+    </div>
+
+    <a routerLink="/products" class="shop-button">
+      Continue Shopping
+    </a>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Loading your orders...</p>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="!loading && errorMessage" class="error-state">
+    <p>{{ errorMessage }}</p>
+    <button (click)="loadOrderHistory()">Try Again</button>
+  </div>
+
+  <!-- Empty Orders -->
+  <div
+    *ngIf="!loading && !errorMessage && orders.length === 0"
+    class="empty-state">
+
+    <div class="empty-icon">📦</div>
+    <h3>No orders yet</h3>
+    <p>Your orders will appear here after you complete a purchase.</p>
+
+    <a routerLink="/products" class="details-button">
+      Start Shopping
+    </a>
+  </div>
+
+  <!-- Order List -->
+  <div
+    *ngIf="!loading && !errorMessage && orders.length > 0"
+    class="orders-list">
+
+    <div class="order-card" *ngFor="let order of orders">
+
+      <div class="order-header">
+        <div>
+          <span class="order-label">ORDER ID</span>
+          <h3>#{{ order.orderId }}</h3>
+          <p>{{ order.orderDate | date:'medium' }}</p>
+        </div>
+
+        <span class="status-badge"
+          [class.status-paid]="order.orderStatus === 'Paid'"
+          [class.status-cancelled]="order.orderStatus === 'Cancelled'">
+          {{ order.orderStatus }}
+        </span>
+      </div>
+
+      <div class="order-body">
+
+        <div class="order-info">
+          <div class="info-item">
+            <span class="info-label">Payment Method</span>
+            <strong>{{ order.paymentMethod }}</strong>
+            <small>{{ order.paymentStatus }}</small>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label">Items Ordered</span>
+            <strong>{{ order.items.length }} item(s)</strong>
+          </div>
+
+          <div class="info-item">
+            <span class="info-label">Delivery Address</span>
+            <strong>{{ order.deliveryAddress }}</strong>
+          </div>
+        </div>
+
+        <div class="order-total">
+          <span>Total Amount</span>
+          <strong>
+            ₹{{ order.totalAmount | number:'1.2-2' }}
+          </strong>
+        </div>
+
+      </div>
+
+      <div class="order-footer">
+        <span>Thank you for shopping with us!</span>
+
+        <a
+          [routerLink]="['/orders', order.orderId]"
+          class="details-button">
+          View Details
+          <span>→</span>
+        </a>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

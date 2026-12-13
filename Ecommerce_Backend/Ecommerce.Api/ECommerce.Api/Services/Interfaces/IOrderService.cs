@@ -9,4 +9,13 @@ public interface IOrderService
         int userId,
         CheckoutRequestDto request,
         CancellationToken cancellationToken);
+
+    Task<List<OrderResponseDto>> GetOrderHistoryAsync(
+        int userId,
+        CancellationToken cancellationToken);
+
+    Task<OrderResponseDto?> GetOrderDetailsAsync(
+        int userId,
+        int orderId,
+        CancellationToken cancellationToken);
 }

@@ -9,8 +9,10 @@ import { ProductForm } from './components/products/product-form/product-form';
 import { ProductDetails } from './components/products/product-details/product-details';
 
 import { Cart } from './components/cart/cart/cart';
-import { Checkout } from './components/orders/checkout/checkout';
 
+import { Checkout } from './components/orders/checkout/checkout';
+import { OrderHistory } from './components/orders/order-history/order-history';
+import { OrderDetails } from './components/orders/order-details/order-details';
 import { Register } from './components/auth/register/register';
 import { Login } from './components/auth/login/login';
 
@@ -78,6 +80,22 @@ export const routes: Routes = [
     canActivate: [authGuard, roleGuard],
     data: { role: 'Customer' }
   },
+
+  // Customer-only Order History
+  {
+    path: 'orders',
+    component: OrderHistory,
+    canActivate: [authGuard, roleGuard],
+    data: { role: 'Customer' }
+  },
+
+
+{
+  path: 'orders/:id',
+  component: OrderDetails,
+  canActivate: [authGuard, roleGuard],
+  data: { role: 'Customer' }
+},
 
   // Wildcard route
   { path: '**', redirectTo: 'register' }

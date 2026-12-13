@@ -1,0 +1,150 @@
+
+<div class="order-details-page">
+
+  <!-- Page Heading -->
+  <div class="page-heading">
+    <div>
+      <h2>Order Details</h2>
+      <p>View your purchase information and order summary.</p>
+    </div>
+
+    <a routerLink="/orders" class="back-button">
+      ← Back to Orders
+    </a>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Loading order details...</p>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="!loading && errorMessage" class="error-state">
+    <p>{{ errorMessage }}</p>
+    <a routerLink="/orders" class="back-button">
+      Back to Orders
+    </a>
+  </div>
+
+  <!-- Order Content -->
+  <div *ngIf="!loading && !errorMessage && order">
+
+    <!-- Order Header Card -->
+    <div class="details-card order-header-card">
+
+      <div>
+        <span class="section-label">ORDER ID</span>
+        <h3>#{{ order.orderId }}</h3>
+        <p>{{ order.orderDate | date:'medium' }}</p>
+      </div>
+
+      <span
+        class="status-badge"
+        [class.status-paid]="order.orderStatus === 'Paid'"
+        [class.status-cancelled]="order.orderStatus === 'Cancelled'">
+        {{ order.orderStatus }}
+      </span>
+
+    </div>
+
+    <!-- Information Cards -->
+    <div class="information-grid">
+
+      <div class="details-card info-card">
+        <div class="info-icon">📅</div>
+        <span class="section-label">ORDER DATE</span>
+        <strong>{{ order.orderDate | date:'mediumDate' }}</strong>
+        <small>{{ order.orderDate | date:'shortTime' }}</small>
+      </div>
+
+      <div class="details-card info-card">
+        <div class="info-icon">💳</div>
+        <span class="section-label">PAYMENT METHOD</span>
+        <strong>{{ order.paymentMethod }}</strong>
+        <small>{{ order.paymentStatus }}</small>
+      </div>
+
+      <div class="details-card info-card">
+        <div class="info-icon">📦</div>
+        <span class="section-label">ORDER STATUS</span>
+        <strong>{{ order.orderStatus }}</strong>
+        <small>Current order status</small>
+      </div>
+
+    </div>
+
+    <!-- Delivery Address -->
+    <div class="details-card address-card">
+      <div class="card-title">
+        <span>📍</span>
+        <h4>Delivery Information</h4>
+      </div>
+
+      <span class="section-label">DELIVERY ADDRESS</span>
+      <p>{{ order.deliveryAddress }}</p>
+    </div>
+
+    <!-- Purchased Items -->
+    <div class="details-card items-card">
+
+      <div class="card-title">
+        <span>🛍️</span>
+        <h4>Purchased Items</h4>
+      </div>
+
+      <div class="table-responsive">
+        <table class="items-table">
+
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Unit Price</th>
+              <th>Quantity</th>
+              <th class="text-end">Subtotal</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let item of order.items">
+              <td>
+                <strong>{{ item.productName }}</strong>
+              </td>
+
+              <td>
+                ₹{{ item.unitPrice | number:'1.2-2' }}
+              </td>
+
+              <td>
+                {{ item.quantity }}
+              </td>
+
+              <td class="text-end">
+                ₹{{ item.subtotal | number:'1.2-2' }}
+              </td>
+            </tr>
+          </tbody>
+
+        </table>
+      </div>
+
+      <!-- Total -->
+      <div class="total-section">
+        <span>Total Amount</span>
+        <strong>
+          ₹{{ order.totalAmount | number:'1.2-2' }}
+        </strong>
+      </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="bottom-actions">
+      <a routerLink="/orders" class="back-button">
+        ← Back to My Orders
+      </a>
+    </div>
+
+  </div>
+
+</div>

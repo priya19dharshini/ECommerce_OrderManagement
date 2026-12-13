@@ -17,6 +17,7 @@ public class OrderRepository : IOrderRepository
         _context = context;
     }
 
+    // Get customer's cart with products.
     public async Task<Cart?> GetCartWithItemsAsync(
         int userId,
         CancellationToken cancellationToken)
@@ -29,6 +30,7 @@ public class OrderRepository : IOrderRepository
                 cancellationToken);
     }
 
+    // Get inventory for a product.
     public async Task<Inventory?> GetInventoryByProductIdAsync(
         int productId,
         CancellationToken cancellationToken)
@@ -62,6 +64,7 @@ public class OrderRepository : IOrderRepository
         return affectedRows == 1;
     }
 
+    // Add order.
     public async Task AddOrderAsync(
         Order order,
         CancellationToken cancellationToken)
@@ -71,6 +74,7 @@ public class OrderRepository : IOrderRepository
             cancellationToken);
     }
 
+    // Add payment.
     public async Task AddPaymentAsync(
         Payment payment,
         CancellationToken cancellationToken)
@@ -80,6 +84,7 @@ public class OrderRepository : IOrderRepository
             cancellationToken);
     }
 
+    // Clear purchased cart items.
     public Task ClearCartAsync(
         Cart cart,
         CancellationToken cancellationToken)
@@ -89,12 +94,46 @@ public class OrderRepository : IOrderRepository
         return Task.CompletedTask;
     }
 
+    // Get all orders belonging to a customer.
+    public async Task<List<Order>> GetOrderHistoryAsync(
+        int userId,
+        CancellationToken cancellationToken)
+    {
+        return await _context.Orders
+            .AsNoTracking()
+            .Where(o => o.UserId == userId)
+            .Include(o => o.OrderItems)
+                .ThenInclude(oi => oi.Product)
+            .Include(o => o.Payments)
+            .OrderByDescending(o => o.OrderDate)
+            .ToListAsync(cancellationToken);
+    }
+
+    // Get a specific order belonging to a customer.
+    public async Task<Order?> GetOrderDetailsAsync(
+        int userId,
+        int orderId,
+        CancellationToken cancellationToken)
+    {
+        return await _context.Orders
+            .AsNoTracking()
+            .Where(o =>
+                o.OrderId == orderId &&
+                o.UserId == userId)
+            .Include(o => o.OrderItems)
+                .ThenInclude(oi => oi.Product)
+            .Include(o => o.Payments)
+            .FirstOrDefaultAsync(cancellationToken);
+    }
+
+    // Save changes.
     public async Task SaveChangesAsync(
         CancellationToken cancellationToken)
     {
         await _context.SaveChangesAsync(cancellationToken);
     }
 
+    // Begin transaction.
     public async Task BeginTransactionAsync(
         CancellationToken cancellationToken)
     {
@@ -108,6 +147,7 @@ public class OrderRepository : IOrderRepository
             .BeginTransactionAsync(cancellationToken);
     }
 
+    // Commit transaction.
     public async Task CommitTransactionAsync(
         CancellationToken cancellationToken)
     {
@@ -128,6 +168,7 @@ public class OrderRepository : IOrderRepository
         }
     }
 
+    // Rollback transaction.
     public async Task RollbackTransactionAsync(
         CancellationToken cancellationToken)
     {

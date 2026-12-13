@@ -19,6 +19,7 @@ public class OrdersController : ControllerBase
         _orderService = orderService;
     }
 
+    // Checkout
     [HttpPost("checkout")]
     public async Task<IActionResult> Checkout(
         [FromBody] CheckoutRequestDto request,
@@ -42,10 +43,7 @@ public class OrdersController : ControllerBase
                 request,
                 cancellationToken);
 
-            return CreatedAtAction(
-                nameof(Checkout),
-                new { id = result.OrderId },
-                result);
+            return Ok(result);
         }
         catch (InvalidOperationException ex)
         {
@@ -61,5 +59,69 @@ public class OrdersController : ControllerBase
                 message = ex.Message
             });
         }
+    }
+
+    // Get customer's order history
+    [HttpGet]
+    public async Task<IActionResult> GetOrderHistory(
+        CancellationToken cancellationToken)
+    {
+        var userIdClaim = User.FindFirstValue(
+            ClaimTypes.NameIdentifier);
+
+        if (!int.TryParse(userIdClaim, out int userId))
+        {
+            return Unauthorized(new
+            {
+                message = "Invalid customer authentication."
+            });
+        }
+
+        var orders = await _orderService.GetOrderHistoryAsync(
+            userId,
+            cancellationToken);
+
+        return Ok(orders);
+    }
+
+    // Get details of a specific order
+    [HttpGet("{orderId:int}")]
+    public async Task<IActionResult> GetOrderDetails(
+        int orderId,
+        CancellationToken cancellationToken)
+    {
+        var userIdClaim = User.FindFirstValue(
+            ClaimTypes.NameIdentifier);
+
+        if (!int.TryParse(userIdClaim, out int userId))
+        {
+            return Unauthorized(new
+            {
+                message = "Invalid customer authentication."
+            });
+        }
+
+        if (orderId <= 0)
+        {
+            return BadRequest(new
+            {
+                message = "Invalid order ID."
+            });
+        }
+
+        var order = await _orderService.GetOrderDetailsAsync(
+            userId,
+            orderId,
+            cancellationToken);
+
+        if (order == null)
+        {
+            return NotFound(new
+            {
+                message = "Order not found."
+            });
+        }
+
+        return Ok(order);
     }
 }

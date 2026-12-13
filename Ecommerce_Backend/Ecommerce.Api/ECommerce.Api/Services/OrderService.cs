@@ -15,6 +15,7 @@ public class OrderService : IOrderService
         _orderRepository = orderRepository;
     }
 
+    // Checkout and order placement.
     public async Task<OrderResponseDto> CheckoutAsync(
         int userId,
         CheckoutRequestDto request,
@@ -116,7 +117,6 @@ public class OrderService : IOrderService
                 order,
                 cancellationToken);
 
-            // Save to generate OrderId.
             await _orderRepository.SaveChangesAsync(
                 cancellationToken);
 
@@ -192,5 +192,84 @@ public class OrderService : IOrderService
 
             throw;
         }
+    }
+
+    // Get order history for a customer.
+    public async Task<List<OrderResponseDto>> GetOrderHistoryAsync(
+        int userId,
+        CancellationToken cancellationToken)
+    {
+        if (userId <= 0)
+        {
+            throw new UnauthorizedAccessException(
+                "Invalid customer.");
+        }
+
+        var orders = await _orderRepository.GetOrderHistoryAsync(
+            userId,
+            cancellationToken);
+
+        return orders
+            .Select(MapOrderToResponse)
+            .ToList();
+    }
+
+    // Get details of a specific customer order.
+    public async Task<OrderResponseDto?> GetOrderDetailsAsync(
+        int userId,
+        int orderId,
+        CancellationToken cancellationToken)
+    {
+        if (userId <= 0)
+        {
+            throw new UnauthorizedAccessException(
+                "Invalid customer.");
+        }
+
+        if (orderId <= 0)
+        {
+            throw new InvalidOperationException(
+                "Invalid order ID.");
+        }
+
+        var order = await _orderRepository.GetOrderDetailsAsync(
+            userId,
+            orderId,
+            cancellationToken);
+
+        if (order == null)
+        {
+            return null;
+        }
+
+        return MapOrderToResponse(order);
+    }
+
+    // Convert Order entity into OrderResponseDto.
+    private static OrderResponseDto MapOrderToResponse(Order order)
+    {
+        var payment = order.Payments.FirstOrDefault();
+
+        return new OrderResponseDto
+        {
+            OrderId = order.OrderId,
+            OrderDate = order.OrderDate,
+            TotalAmount = order.TotalAmount,
+            OrderStatus = order.OrderStatus,
+            DeliveryAddress = order.DeliveryAddress,
+
+            PaymentMethod = payment?.PaymentMethod ?? string.Empty,
+            PaymentStatus = payment?.PaymentStatus ?? string.Empty,
+
+            Items = order.OrderItems.Select(item =>
+                new OrderItemResponseDto
+                {
+                    ProductId = item.ProductId,
+                    ProductName = item.Product?.ProductName ?? string.Empty,
+                    Quantity = item.Quantity,
+                    UnitPrice = item.UnitPrice,
+                    Subtotal = item.UnitPrice * item.Quantity
+                }).ToList()
+        };
     }
 }

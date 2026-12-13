@@ -83,10 +83,12 @@
         Shopping Cart
       </button>
 
-      <button (click)="selectMenu('My Orders')">
-        <span>▤</span>
-        My Orders
-      </button>
+      <button
+  routerLink="/orders"
+  (click)="selectMenu('My Orders')">
+  <span>▤</span>
+  My Orders
+</button>
 
       <p class="menu-heading">ACCOUNT</p>
 

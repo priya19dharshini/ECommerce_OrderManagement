@@ -5,6 +5,7 @@ namespace ECommerce.Api.Repositories.Interfaces;
 
 public interface IOrderRepository
 {
+    // Checkout methods
     Task<Cart?> GetCartWithItemsAsync(
         int userId,
         CancellationToken cancellationToken);
@@ -30,9 +31,21 @@ public interface IOrderRepository
         Cart cart,
         CancellationToken cancellationToken);
 
+    // Order history and details
+    Task<List<Order>> GetOrderHistoryAsync(
+        int userId,
+        CancellationToken cancellationToken);
+
+    Task<Order?> GetOrderDetailsAsync(
+        int userId,
+        int orderId,
+        CancellationToken cancellationToken);
+
+    // Save changes
     Task SaveChangesAsync(
         CancellationToken cancellationToken);
 
+    // Transaction methods
     Task BeginTransactionAsync(
         CancellationToken cancellationToken);
 
