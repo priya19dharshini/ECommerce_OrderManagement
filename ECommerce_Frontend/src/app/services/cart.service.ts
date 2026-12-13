@@ -1,7 +1,14 @@
 
-import { Injectable, inject } from '@angular/core';
+import {
+  Injectable,
+  inject,
+  signal,
+  computed,
+  effect
+} from '@angular/core';
+
 import { HttpClient } from '@angular/common/http';
-import { Observable, BehaviorSubject, tap } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 
 import { environment } from '../../environments/environment';
 
@@ -20,21 +27,40 @@ export class CartService {
 
   private apiUrl = `${environment.apiUrl}/cart`;
 
-  // Shared cart state
-  private cartSubject = new BehaviorSubject<Cart | null>(null);
+  // Shared cart state using Angular Signal
+  private cartState = signal<Cart | null>(null);
 
-  // Observable for components to subscribe to cart changes
-  cart$ = this.cartSubject.asObservable();
+  // Read-only cart state for components
+  cart = this.cartState.asReadonly();
+
+  // Derived state: total number of cart items
+  totalItems = computed(() =>
+    this.cartState()?.totalItems ?? 0
+  );
+
+  // Derived state: total cart amount
+  totalAmount = computed(() =>
+    this.cartState()?.totalAmount ?? 0
+  );
+
+  // Effect: Monitor cart state changes
+  constructor() {
+    effect(() => {
+      const currentCart = this.cartState();
+
+      console.log('Cart state changed:', currentCart);
+    });
+  }
 
   // Get current cart state
   getCurrentCart(): Cart | null {
-    return this.cartSubject.value;
+    return this.cartState();
   }
 
   // Get customer's cart
   getCart(): Observable<Cart> {
     return this.http.get<Cart>(this.apiUrl).pipe(
-      tap(cart => this.cartSubject.next(cart))
+      tap(cart => this.cartState.set(cart))
     );
   }
 
@@ -44,7 +70,7 @@ export class CartService {
       `${this.apiUrl}/items`,
       item
     ).pipe(
-      tap(cart => this.cartSubject.next(cart))
+      tap(cart => this.cartState.set(cart))
     );
   }
 
@@ -57,7 +83,7 @@ export class CartService {
       `${this.apiUrl}/items/${productId}`,
       item
     ).pipe(
-      tap(cart => this.cartSubject.next(cart))
+      tap(cart => this.cartState.set(cart))
     );
   }
 
@@ -67,7 +93,7 @@ export class CartService {
       `${this.apiUrl}/items/${productId}`
     ).pipe(
       tap(() => {
-        const currentCart = this.cartSubject.value;
+        const currentCart = this.cartState();
 
         if (currentCart) {
           const updatedItems = currentCart.items.filter(
@@ -85,7 +111,7 @@ export class CartService {
             )
           };
 
-          this.cartSubject.next(updatedCart);
+          this.cartState.set(updatedCart);
         }
       })
     );

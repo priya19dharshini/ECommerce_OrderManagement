@@ -31,7 +31,7 @@
 
   <!-- Empty Cart -->
   <div
-    *ngIf="!isLoading && cart && cart.items.length === 0"
+    *ngIf="!isLoading && cart() && cart()!.items.length === 0"
     class="empty-cart">
 
     <i class="bi bi-cart-x"></i>
@@ -48,15 +48,15 @@
 
   <!-- Cart Content -->
   <div
-    *ngIf="!isLoading && cart && cart.items.length > 0"
+    *ngIf="!isLoading && cart() && cart()!.items.length > 0"
     class="cart-content">
 
     <!-- Cart Items -->
     <div class="cart-items-section">
 
-      <h3>Cart Items ({{ cart.totalItems }})</h3>
+      <h3>Cart Items ({{ totalItems() }})</h3>
 
-      <div class="cart-item" *ngFor="let item of cart.items">
+      <div class="cart-item" *ngFor="let item of cart()!.items">
 
         <!-- Product Information -->
         <div class="cart-item-info">
@@ -135,14 +135,14 @@
 
       <div class="summary-row">
         <span>Total Items</span>
-        <strong>{{ cart.totalItems }}</strong>
+        <strong>{{ totalItems() }}</strong>
       </div>
 
       <div class="summary-row total-row">
         <span>Total Amount</span>
 
         <strong>
-          {{ cart.totalAmount | currency:'INR':'symbol':'1.2-2' }}
+          {{ totalAmount() | currency:'INR':'symbol':'1.2-2' }}
         </strong>
       </div>
 

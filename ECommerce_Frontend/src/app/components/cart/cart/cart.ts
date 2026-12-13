@@ -10,7 +10,6 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 
 import { CartService } from '../../../services/cart.service';
-import { Cart as CartModel } from '../../../models/cart.model';
 
 @Component({
   selector: 'app-cart',
@@ -24,7 +23,12 @@ export class Cart implements OnInit {
   private cartService = inject(CartService);
   private cdr = inject(ChangeDetectorRef);
 
-  cart: CartModel | null = null;
+  // Read shared cart Signal from CartService
+  cart = this.cartService.cart;
+
+  // Read derived Signals
+  totalItems = this.cartService.totalItems;
+  totalAmount = this.cartService.totalAmount;
 
   isLoading = false;
   errorMessage = '';
@@ -36,18 +40,20 @@ export class Cart implements OnInit {
 
   // Load customer's shopping cart
   loadCart(): void {
+
     this.isLoading = true;
     this.errorMessage = '';
     this.successMessage = '';
 
     this.cartService.getCart().subscribe({
-      next: (response) => {
-        this.cart = response;
+
+      next: () => {
         this.isLoading = false;
         this.cdr.detectChanges();
       },
 
       error: (error) => {
+
         console.error('Error loading cart:', error);
 
         this.errorMessage =
@@ -68,7 +74,7 @@ export class Cart implements OnInit {
       return;
     }
 
-    const item = this.cart?.items.find(
+    const item = this.cart()?.items.find(
       cartItem => cartItem.productId === productId
     );
 
@@ -89,8 +95,9 @@ export class Cart implements OnInit {
       productId,
       { quantity }
     ).subscribe({
-      next: (response) => {
-        this.cart = response;
+
+      next: () => {
+
         this.successMessage =
           'Cart quantity updated successfully.';
 
@@ -98,6 +105,7 @@ export class Cart implements OnInit {
       },
 
       error: (error) => {
+
         console.error('Error updating cart:', error);
 
         this.errorMessage =
@@ -117,8 +125,8 @@ export class Cart implements OnInit {
     this.successMessage = '';
 
     this.cartService.removeItem(productId).subscribe({
+
       next: () => {
-        this.cart = this.cartService.getCurrentCart();
 
         this.successMessage =
           'Product removed from cart successfully.';
@@ -127,6 +135,7 @@ export class Cart implements OnInit {
       },
 
       error: (error) => {
+
         console.error('Error removing cart item:', error);
 
         this.errorMessage =

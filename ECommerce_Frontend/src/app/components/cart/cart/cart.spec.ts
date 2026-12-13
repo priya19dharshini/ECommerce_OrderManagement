@@ -1,20 +1,17 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
 import { of, throwError } from 'rxjs';
+import { provideRouter } from '@angular/router';
+
 import { Cart } from './cart';
 import { CartService } from '../../../services/cart.service';
 import { Cart as CartModel } from '../../../models/cart.model';
-import { provideRouter } from '@angular/router';
 
 describe('Cart', () => {
+
   let component: Cart;
   let fixture: ComponentFixture<Cart>;
-  let cartServiceMock: {
-    getCart: ReturnType<typeof vi.fn>;
-    updateItem: ReturnType<typeof vi.fn>;
-    removeItem: ReturnType<typeof vi.fn>;
-    getCurrentCart: ReturnType<typeof vi.fn>;
-  };
 
   const mockCart: CartModel = {
     cartId: 1,
@@ -34,32 +31,73 @@ describe('Cart', () => {
     ]
   };
 
+  let cartState: ReturnType<typeof signal<CartModel | null>>;
+
+  let cartServiceMock: {
+    cart: ReturnType<typeof cartState.asReadonly>;
+    totalItems: ReturnType<typeof signal<number>>;
+    totalAmount: ReturnType<typeof signal<number>>;
+    getCart: ReturnType<typeof vi.fn>;
+    updateItem: ReturnType<typeof vi.fn>;
+    removeItem: ReturnType<typeof vi.fn>;
+    getCurrentCart: ReturnType<typeof vi.fn>;
+  };
+
   beforeEach(async () => {
+
+    cartState = signal<CartModel | null>(mockCart);
+
     cartServiceMock = {
-      getCart: vi.fn().mockReturnValue(of(mockCart)),
-      updateItem: vi.fn().mockReturnValue(of(mockCart)),
-      removeItem: vi.fn().mockReturnValue(of(undefined)),
-      getCurrentCart: vi.fn().mockReturnValue({
-        ...mockCart,
-        items: [],
-        totalItems: 0,
-        totalAmount: 0
-      })
+      cart: cartState.asReadonly(),
+      totalItems: signal(2),
+      totalAmount: signal(1398),
+
+      getCart: vi.fn().mockImplementation(() => {
+        cartState.set(mockCart);
+        return of(mockCart);
+      }),
+
+      updateItem: vi.fn().mockImplementation(() => {
+        cartState.set(mockCart);
+        return of(mockCart);
+      }),
+
+      removeItem: vi.fn().mockImplementation(() => {
+        const currentCart = cartState();
+
+        if (currentCart) {
+          const updatedItems = currentCart.items.filter(
+            item => item.productId !== 1
+          );
+
+          cartState.set({
+            ...currentCart,
+            items: updatedItems,
+            totalItems: 0,
+            totalAmount: 0
+          });
+        }
+
+        return of(undefined);
+      }),
+
+      getCurrentCart: vi.fn().mockReturnValue(mockCart)
     };
 
     await TestBed.configureTestingModule({
       imports: [Cart],
       providers: [
-  provideRouter([]),
-  {
-    provide: CartService,
-    useValue: cartServiceMock
-  }
-]
+        provideRouter([]),
+        {
+          provide: CartService,
+          useValue: cartServiceMock
+        }
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(Cart);
     component = fixture.componentInstance;
+
     fixture.detectChanges();
     await fixture.whenStable();
   });
@@ -72,7 +110,8 @@ describe('Cart', () => {
   // Load cart
   it('should load cart successfully', () => {
     expect(cartServiceMock.getCart).toHaveBeenCalled();
-    expect(component.cart).toEqual(mockCart);
+
+    expect(component.cart()).toEqual(mockCart);
     expect(component.isLoading).toBe(false);
   });
 
@@ -85,7 +124,8 @@ describe('Cart', () => {
       { quantity: 3 }
     );
 
-    expect(component.cart).toEqual(mockCart);
+    expect(component.cart()).toEqual(mockCart);
+
     expect(component.successMessage).toBe(
       'Cart quantity updated successfully.'
     );
@@ -96,6 +136,7 @@ describe('Cart', () => {
     component.updateQuantity(1, 0);
 
     expect(cartServiceMock.updateItem).not.toHaveBeenCalled();
+
     expect(component.errorMessage).toBe(
       'Quantity must be at least 1.'
     );
@@ -106,6 +147,7 @@ describe('Cart', () => {
     component.updateQuantity(1, 11);
 
     expect(cartServiceMock.updateItem).not.toHaveBeenCalled();
+
     expect(component.errorMessage).toBe(
       'Only 10 units are available.'
     );
@@ -116,9 +158,9 @@ describe('Cart', () => {
     component.removeItem(1);
 
     expect(cartServiceMock.removeItem).toHaveBeenCalledWith(1);
-    expect(cartServiceMock.getCurrentCart).toHaveBeenCalled();
 
-    expect(component.cart?.items.length).toBe(0);
+    expect(component.cart()?.items.length).toBe(0);
+
     expect(component.successMessage).toBe(
       'Product removed from cart successfully.'
     );
@@ -132,7 +174,9 @@ describe('Cart', () => {
       }))
     );
 
-    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const consoleSpy = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => {});
 
     component.loadCart();
 
@@ -150,7 +194,9 @@ describe('Cart', () => {
       }))
     );
 
-    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const consoleSpy = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => {});
 
     component.updateQuantity(1, 3);
 
@@ -167,7 +213,9 @@ describe('Cart', () => {
       }))
     );
 
-    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const consoleSpy = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => {});
 
     component.removeItem(1);
 
@@ -175,4 +223,5 @@ describe('Cart', () => {
 
     consoleSpy.mockRestore();
   });
+
 });
