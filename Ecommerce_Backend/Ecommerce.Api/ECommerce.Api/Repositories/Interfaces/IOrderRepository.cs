@@ -54,4 +54,19 @@ public interface IOrderRepository
 
     Task RollbackTransactionAsync(
         CancellationToken cancellationToken);
+
+    Task<Order?> GetOrderForCancellationAsync(
+    int userId,
+    int orderId,
+    CancellationToken cancellationToken);
+
+    Task<bool> TryCancelOrderAsync(
+        int userId,
+        int orderId,
+        CancellationToken cancellationToken);
+
+    Task<bool> RestoreInventoryAsync(
+        int productId,
+        int quantity,
+        CancellationToken cancellationToken);
 }

@@ -48,6 +48,15 @@
 
     </div>
 
+    <!-- Cancellation Messages -->
+    <div *ngIf="successMessage" class="success-message">
+      {{ successMessage }}
+    </div>
+
+    <div *ngIf="cancellationError" class="error-message">
+      {{ cancellationError }}
+    </div>
+
     <!-- Information Cards -->
     <div class="information-grid">
 
@@ -138,11 +147,24 @@
 
     </div>
 
-    <!-- Footer -->
+    <!-- Footer Actions -->
     <div class="bottom-actions">
+
       <a routerLink="/orders" class="back-button">
         ← Back to My Orders
       </a>
+
+      <button
+        *ngIf="canCancelOrder"
+        type="button"
+        class="cancel-order-button"
+        [disabled]="cancelling"
+        (click)="cancelOrder()">
+
+        {{ cancelling ? 'Cancelling...' : 'Cancel Order' }}
+
+      </button>
+
     </div>
 
   </div>

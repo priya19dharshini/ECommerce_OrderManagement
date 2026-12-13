@@ -18,4 +18,10 @@ public interface IOrderService
         int userId,
         int orderId,
         CancellationToken cancellationToken);
+
+    Task<bool> CancelOrderAsync(
+    int userId,
+    int orderId,
+    CancellationToken cancellationToken);
+
 }

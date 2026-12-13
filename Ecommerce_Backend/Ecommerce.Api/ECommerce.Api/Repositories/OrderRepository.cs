@@ -17,7 +17,10 @@ public class OrderRepository : IOrderRepository
         _context = context;
     }
 
-    // Get customer's cart with products.
+    // ==========================================
+    // CHECKOUT METHODS
+    // ==========================================
+
     public async Task<Cart?> GetCartWithItemsAsync(
         int userId,
         CancellationToken cancellationToken)
@@ -30,7 +33,6 @@ public class OrderRepository : IOrderRepository
                 cancellationToken);
     }
 
-    // Get inventory for a product.
     public async Task<Inventory?> GetInventoryByProductIdAsync(
         int productId,
         CancellationToken cancellationToken)
@@ -41,7 +43,6 @@ public class OrderRepository : IOrderRepository
                 cancellationToken);
     }
 
-    // Atomic stock reduction.
     public async Task<bool> TryReduceInventoryAsync(
         int productId,
         int quantity,
@@ -51,50 +52,44 @@ public class OrderRepository : IOrderRepository
             .Where(i =>
                 i.ProductId == productId &&
                 i.AvailableStock >= quantity)
-            .ExecuteUpdateAsync(
-                setters => setters
-                    .SetProperty(
-                        i => i.AvailableStock,
-                        i => i.AvailableStock - quantity)
-                    .SetProperty(
-                        i => i.LastUpdated,
-                        DateTime.UtcNow),
+            .ExecuteUpdateAsync(setters => setters
+                .SetProperty(
+                    i => i.AvailableStock,
+                    i => i.AvailableStock - quantity)
+                .SetProperty(
+                    i => i.LastUpdated,
+                    DateTime.UtcNow),
                 cancellationToken);
 
         return affectedRows == 1;
     }
 
-    // Add order.
     public async Task AddOrderAsync(
         Order order,
         CancellationToken cancellationToken)
     {
-        await _context.Orders.AddAsync(
-            order,
-            cancellationToken);
+        await _context.Orders.AddAsync(order, cancellationToken);
     }
 
-    // Add payment.
     public async Task AddPaymentAsync(
         Payment payment,
         CancellationToken cancellationToken)
     {
-        await _context.Payments.AddAsync(
-            payment,
-            cancellationToken);
+        await _context.Payments.AddAsync(payment, cancellationToken);
     }
 
-    // Clear purchased cart items.
-    public Task ClearCartAsync(
+    public async Task ClearCartAsync(
         Cart cart,
         CancellationToken cancellationToken)
     {
         _context.CartItems.RemoveRange(cart.CartItems);
-
-        return Task.CompletedTask;
+        await Task.CompletedTask;
     }
 
-    // Get all orders belonging to a customer.
+    // ==========================================
+    // ORDER HISTORY AND DETAILS
+    // ==========================================
+
     public async Task<List<Order>> GetOrderHistoryAsync(
         int userId,
         CancellationToken cancellationToken)
@@ -109,7 +104,6 @@ public class OrderRepository : IOrderRepository
             .ToListAsync(cancellationToken);
     }
 
-    // Get a specific order belonging to a customer.
     public async Task<Order?> GetOrderDetailsAsync(
         int userId,
         int orderId,
@@ -126,14 +120,80 @@ public class OrderRepository : IOrderRepository
             .FirstOrDefaultAsync(cancellationToken);
     }
 
-    // Save changes.
+    // ==========================================
+    // ORDER CANCELLATION METHODS
+    // ==========================================
+
+    public async Task<Order?> GetOrderForCancellationAsync(
+        int userId,
+        int orderId,
+        CancellationToken cancellationToken)
+    {
+        return await _context.Orders
+            .Where(o =>
+                o.OrderId == orderId &&
+                o.UserId == userId)
+            .Include(o => o.OrderItems)
+            .Include(o => o.Payments)
+            .FirstOrDefaultAsync(cancellationToken);
+    }
+
+    public async Task<bool> TryCancelOrderAsync(
+        int userId,
+        int orderId,
+        CancellationToken cancellationToken)
+    {
+        var affectedRows = await _context.Orders
+            .Where(o =>
+                o.OrderId == orderId &&
+                o.UserId == userId &&
+                (o.OrderStatus == "Pending" ||
+                 o.OrderStatus == "Paid"))
+            .ExecuteUpdateAsync(setters => setters
+                .SetProperty(
+                    o => o.OrderStatus,
+                    "Cancelled"),
+                cancellationToken);
+
+        return affectedRows == 1;
+    }
+
+    public async Task<bool> RestoreInventoryAsync(
+        int productId,
+        int quantity,
+        CancellationToken cancellationToken)
+    {
+        if (productId <= 0 || quantity <= 0)
+            return false;
+
+        var affectedRows = await _context.Inventory
+            .Where(i => i.ProductId == productId)
+            .ExecuteUpdateAsync(setters => setters
+                .SetProperty(
+                    i => i.AvailableStock,
+                    i => i.AvailableStock + quantity)
+                .SetProperty(
+                    i => i.LastUpdated,
+                    DateTime.UtcNow),
+                cancellationToken);
+
+        return affectedRows == 1;
+    }
+
+    // ==========================================
+    // SAVE CHANGES
+    // ==========================================
+
     public async Task SaveChangesAsync(
         CancellationToken cancellationToken)
     {
         await _context.SaveChangesAsync(cancellationToken);
     }
 
-    // Begin transaction.
+    // ==========================================
+    // DATABASE TRANSACTION METHODS
+    // ==========================================
+
     public async Task BeginTransactionAsync(
         CancellationToken cancellationToken)
     {
@@ -147,7 +207,6 @@ public class OrderRepository : IOrderRepository
             .BeginTransactionAsync(cancellationToken);
     }
 
-    // Commit transaction.
     public async Task CommitTransactionAsync(
         CancellationToken cancellationToken)
     {
@@ -168,14 +227,11 @@ public class OrderRepository : IOrderRepository
         }
     }
 
-    // Rollback transaction.
     public async Task RollbackTransactionAsync(
         CancellationToken cancellationToken)
     {
         if (_transaction == null)
-        {
             return;
-        }
 
         try
         {

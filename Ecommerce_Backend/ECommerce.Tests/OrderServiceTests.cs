@@ -1,4 +1,5 @@
 
+using System.Linq;
 using ECommerce.Api.DTOs.Order;
 using ECommerce.Api.Models;
 using ECommerce.Api.Repositories.Interfaces;
@@ -124,9 +125,7 @@ public class OrderServiceTests
             .ReturnsAsync(inventory);
 
         mock.Setup(r => r.TryReduceInventoryAsync(
-                1,
-                2,
-                It.IsAny<CancellationToken>()))
+                1, 2, It.IsAny<CancellationToken>()))
             .ReturnsAsync(true);
 
         mock.Setup(r => r.AddOrderAsync(
@@ -144,6 +143,50 @@ public class OrderServiceTests
         mock.Setup(r => r.ClearCartAsync(
                 cart, It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
+
+        mock.Setup(r => r.SaveChangesAsync(
+                It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+
+        mock.Setup(r => r.CommitTransactionAsync(
+                It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+
+        mock.Setup(r => r.RollbackTransactionAsync(
+                It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+
+        return mock;
+    }
+
+    private static Mock<IOrderRepository> CreateCancellationRepository(
+        Order order,
+        bool cancellationSuccessful = true,
+        bool inventoryRestorationSuccessful = true)
+    {
+        var mock = new Mock<IOrderRepository>();
+
+        mock.Setup(r => r.BeginTransactionAsync(
+                It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+
+        mock.Setup(r => r.GetOrderForCancellationAsync(
+                order.UserId,
+                order.OrderId,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(order);
+
+        mock.Setup(r => r.TryCancelOrderAsync(
+                order.UserId,
+                order.OrderId,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(cancellationSuccessful);
+
+        mock.Setup(r => r.RestoreInventoryAsync(
+                It.IsAny<int>(),
+                It.IsAny<int>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(inventoryRestorationSuccessful);
 
         mock.Setup(r => r.SaveChangesAsync(
                 It.IsAny<CancellationToken>()))
@@ -189,9 +232,7 @@ public class OrderServiceTests
             .Returns(Task.CompletedTask);
 
         var result = await service.CheckoutAsync(
-            1,
-            CreateCheckoutRequest(),
-            CancellationToken.None);
+            1, CreateCheckoutRequest(), CancellationToken.None);
 
         Assert.Equal(100, result.OrderId);
         Assert.Equal(100000m, result.TotalAmount);
@@ -206,10 +247,8 @@ public class OrderServiceTests
         Assert.Equal(50000m, result.Items[0].UnitPrice);
         Assert.Equal(100000m, result.Items[0].Subtotal);
 
-        mockRepository.Verify(
-            r => r.TryReduceInventoryAsync(
-                1, 2, It.IsAny<CancellationToken>()),
-            Times.Once);
+        mockRepository.Verify(r => r.TryReduceInventoryAsync(
+            1, 2, It.IsAny<CancellationToken>()), Times.Once);
 
         Assert.NotNull(createdPayment);
         Assert.Equal(100, createdPayment.OrderId);
@@ -217,15 +256,11 @@ public class OrderServiceTests
         Assert.Equal("COD", createdPayment.PaymentMethod);
         Assert.Equal("Success", createdPayment.PaymentStatus);
 
-        mockRepository.Verify(
-            r => r.CommitTransactionAsync(
-                It.IsAny<CancellationToken>()),
-            Times.Once);
+        mockRepository.Verify(r => r.CommitTransactionAsync(
+            It.IsAny<CancellationToken>()), Times.Once);
 
-        mockRepository.Verify(
-            r => r.ClearCartAsync(
-                cart, It.IsAny<CancellationToken>()),
-            Times.Once);
+        mockRepository.Verify(r => r.ClearCartAsync(
+            cart, It.IsAny<CancellationToken>()), Times.Once);
     }
 
     // TEST 2: Empty cart
@@ -241,20 +276,14 @@ public class OrderServiceTests
 
         var mockRepository = new Mock<IOrderRepository>();
 
-        mockRepository
-            .Setup(r => r.BeginTransactionAsync(
-                It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask);
+        mockRepository.Setup(r => r.BeginTransactionAsync(
+            It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
 
-        mockRepository
-            .Setup(r => r.GetCartWithItemsAsync(
-                1, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(emptyCart);
+        mockRepository.Setup(r => r.GetCartWithItemsAsync(
+            1, It.IsAny<CancellationToken>())).ReturnsAsync(emptyCart);
 
-        mockRepository
-            .Setup(r => r.RollbackTransactionAsync(
-                It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask);
+        mockRepository.Setup(r => r.RollbackTransactionAsync(
+            It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
 
         var service = new OrderService(mockRepository.Object);
 
@@ -264,16 +293,11 @@ public class OrderServiceTests
 
         Assert.Equal("Your shopping cart is empty.", exception.Message);
 
-        mockRepository.Verify(
-            r => r.RollbackTransactionAsync(
-                It.IsAny<CancellationToken>()),
-            Times.Once);
+        mockRepository.Verify(r => r.RollbackTransactionAsync(
+            It.IsAny<CancellationToken>()), Times.Once);
 
-        mockRepository.Verify(
-            r => r.AddOrderAsync(
-                It.IsAny<Order>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+        mockRepository.Verify(r => r.AddOrderAsync(
+            It.IsAny<Order>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     // TEST 3: Insufficient stock
@@ -293,25 +317,17 @@ public class OrderServiceTests
 
         var mockRepository = new Mock<IOrderRepository>();
 
-        mockRepository
-            .Setup(r => r.BeginTransactionAsync(
-                It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask);
+        mockRepository.Setup(r => r.BeginTransactionAsync(
+            It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
 
-        mockRepository
-            .Setup(r => r.GetCartWithItemsAsync(
-                1, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(cart);
+        mockRepository.Setup(r => r.GetCartWithItemsAsync(
+            1, It.IsAny<CancellationToken>())).ReturnsAsync(cart);
 
-        mockRepository
-            .Setup(r => r.GetInventoryByProductIdAsync(
-                1, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(inventory);
+        mockRepository.Setup(r => r.GetInventoryByProductIdAsync(
+            1, It.IsAny<CancellationToken>())).ReturnsAsync(inventory);
 
-        mockRepository
-            .Setup(r => r.RollbackTransactionAsync(
-                It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask);
+        mockRepository.Setup(r => r.RollbackTransactionAsync(
+            It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
 
         var service = new OrderService(mockRepository.Object);
 
@@ -322,16 +338,11 @@ public class OrderServiceTests
         Assert.Equal("Insufficient stock for Laptop.", exception.Message);
         Assert.Equal(1, inventory.AvailableStock);
 
-        mockRepository.Verify(
-            r => r.AddOrderAsync(
-                It.IsAny<Order>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+        mockRepository.Verify(r => r.AddOrderAsync(
+            It.IsAny<Order>(), It.IsAny<CancellationToken>()), Times.Never);
 
-        mockRepository.Verify(
-            r => r.RollbackTransactionAsync(
-                It.IsAny<CancellationToken>()),
-            Times.Once);
+        mockRepository.Verify(r => r.RollbackTransactionAsync(
+            It.IsAny<CancellationToken>()), Times.Once);
     }
 
     // TEST 4: Invalid customer ID
@@ -347,10 +358,8 @@ public class OrderServiceTests
 
         Assert.Equal("Invalid customer.", exception.Message);
 
-        mockRepository.Verify(
-            r => r.BeginTransactionAsync(
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+        mockRepository.Verify(r => r.BeginTransactionAsync(
+            It.IsAny<CancellationToken>()), Times.Never);
     }
 
     // TEST 5: Missing delivery address
@@ -369,10 +378,8 @@ public class OrderServiceTests
 
         Assert.Equal("Delivery address is required.", exception.Message);
 
-        mockRepository.Verify(
-            r => r.BeginTransactionAsync(
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+        mockRepository.Verify(r => r.BeginTransactionAsync(
+            It.IsAny<CancellationToken>()), Times.Never);
     }
 
     // TEST 6: Missing payment method
@@ -391,10 +398,8 @@ public class OrderServiceTests
 
         Assert.Equal("Payment method is required.", exception.Message);
 
-        mockRepository.Verify(
-            r => r.BeginTransactionAsync(
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+        mockRepository.Verify(r => r.BeginTransactionAsync(
+            It.IsAny<CancellationToken>()), Times.Never);
     }
 
     // TEST 7: Inactive product
@@ -405,23 +410,16 @@ public class OrderServiceTests
         product.IsActive = false;
 
         var cart = CreateCart(product);
-
         var mockRepository = new Mock<IOrderRepository>();
 
-        mockRepository
-            .Setup(r => r.BeginTransactionAsync(
-                It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask);
+        mockRepository.Setup(r => r.BeginTransactionAsync(
+            It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
 
-        mockRepository
-            .Setup(r => r.GetCartWithItemsAsync(
-                1, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(cart);
+        mockRepository.Setup(r => r.GetCartWithItemsAsync(
+            1, It.IsAny<CancellationToken>())).ReturnsAsync(cart);
 
-        mockRepository
-            .Setup(r => r.RollbackTransactionAsync(
-                It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask);
+        mockRepository.Setup(r => r.RollbackTransactionAsync(
+            It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
 
         var service = new OrderService(mockRepository.Object);
 
@@ -433,16 +431,11 @@ public class OrderServiceTests
             "A product in your cart is unavailable.",
             exception.Message);
 
-        mockRepository.Verify(
-            r => r.AddOrderAsync(
-                It.IsAny<Order>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+        mockRepository.Verify(r => r.AddOrderAsync(
+            It.IsAny<Order>(), It.IsAny<CancellationToken>()), Times.Never);
 
-        mockRepository.Verify(
-            r => r.RollbackTransactionAsync(
-                It.IsAny<CancellationToken>()),
-            Times.Once);
+        mockRepository.Verify(r => r.RollbackTransactionAsync(
+            It.IsAny<CancellationToken>()), Times.Once);
     }
 
     // TEST 8: Invalid quantity
@@ -451,23 +444,16 @@ public class OrderServiceTests
     {
         var product = CreateProduct();
         var cart = CreateCart(product, 0);
-
         var mockRepository = new Mock<IOrderRepository>();
 
-        mockRepository
-            .Setup(r => r.BeginTransactionAsync(
-                It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask);
+        mockRepository.Setup(r => r.BeginTransactionAsync(
+            It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
 
-        mockRepository
-            .Setup(r => r.GetCartWithItemsAsync(
-                1, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(cart);
+        mockRepository.Setup(r => r.GetCartWithItemsAsync(
+            1, It.IsAny<CancellationToken>())).ReturnsAsync(cart);
 
-        mockRepository
-            .Setup(r => r.RollbackTransactionAsync(
-                It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask);
+        mockRepository.Setup(r => r.RollbackTransactionAsync(
+            It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
 
         var service = new OrderService(mockRepository.Object);
 
@@ -477,16 +463,11 @@ public class OrderServiceTests
 
         Assert.Equal("Invalid product quantity.", exception.Message);
 
-        mockRepository.Verify(
-            r => r.AddOrderAsync(
-                It.IsAny<Order>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+        mockRepository.Verify(r => r.AddOrderAsync(
+            It.IsAny<Order>(), It.IsAny<CancellationToken>()), Times.Never);
 
-        mockRepository.Verify(
-            r => r.RollbackTransactionAsync(
-                It.IsAny<CancellationToken>()),
-            Times.Once);
+        mockRepository.Verify(r => r.RollbackTransactionAsync(
+            It.IsAny<CancellationToken>()), Times.Once);
     }
 
     // TEST 9: Atomic inventory reduction fails
@@ -506,10 +487,8 @@ public class OrderServiceTests
 
         var mockRepository = CreateSuccessfulRepository(cart, inventory);
 
-        mockRepository
-            .Setup(r => r.TryReduceInventoryAsync(
-                1, 2, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(false);
+        mockRepository.Setup(r => r.TryReduceInventoryAsync(
+            1, 2, It.IsAny<CancellationToken>())).ReturnsAsync(false);
 
         var service = new OrderService(mockRepository.Object);
 
@@ -521,37 +500,23 @@ public class OrderServiceTests
             "Inventory changed during checkout. Please try again.",
             exception.Message);
 
-        mockRepository.Verify(
-            r => r.AddOrderAsync(
-                It.IsAny<Order>(),
-                It.IsAny<CancellationToken>()),
-            Times.Once);
+        mockRepository.Verify(r => r.AddOrderAsync(
+            It.IsAny<Order>(), It.IsAny<CancellationToken>()), Times.Once);
 
-        mockRepository.Verify(
-            r => r.TryReduceInventoryAsync(
-                1, 2, It.IsAny<CancellationToken>()),
-            Times.Once);
+        mockRepository.Verify(r => r.TryReduceInventoryAsync(
+            1, 2, It.IsAny<CancellationToken>()), Times.Once);
 
-        mockRepository.Verify(
-            r => r.AddPaymentAsync(
-                It.IsAny<Payment>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+        mockRepository.Verify(r => r.AddPaymentAsync(
+            It.IsAny<Payment>(), It.IsAny<CancellationToken>()), Times.Never);
 
-        mockRepository.Verify(
-            r => r.ClearCartAsync(
-                cart, It.IsAny<CancellationToken>()),
-            Times.Never);
+        mockRepository.Verify(r => r.ClearCartAsync(
+            cart, It.IsAny<CancellationToken>()), Times.Never);
 
-        mockRepository.Verify(
-            r => r.CommitTransactionAsync(
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+        mockRepository.Verify(r => r.CommitTransactionAsync(
+            It.IsAny<CancellationToken>()), Times.Never);
 
-        mockRepository.Verify(
-            r => r.RollbackTransactionAsync(
-                It.IsAny<CancellationToken>()),
-            Times.Once);
+        mockRepository.Verify(r => r.RollbackTransactionAsync(
+            It.IsAny<CancellationToken>()), Times.Once);
     }
 
     // TEST 10: Get customer order history
@@ -566,10 +531,8 @@ public class OrderServiceTests
 
         var mockRepository = new Mock<IOrderRepository>();
 
-        mockRepository
-            .Setup(r => r.GetOrderHistoryAsync(
-                1, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(orders);
+        mockRepository.Setup(r => r.GetOrderHistoryAsync(
+            1, It.IsAny<CancellationToken>())).ReturnsAsync(orders);
 
         var service = new OrderService(mockRepository.Object);
 
@@ -584,10 +547,8 @@ public class OrderServiceTests
         Assert.Equal("COD", result[0].PaymentMethod);
         Assert.Equal("Success", result[0].PaymentStatus);
 
-        mockRepository.Verify(
-            r => r.GetOrderHistoryAsync(
-                1, It.IsAny<CancellationToken>()),
-            Times.Once);
+        mockRepository.Verify(r => r.GetOrderHistoryAsync(
+            1, It.IsAny<CancellationToken>()), Times.Once);
     }
 
     // TEST 11: Empty order history
@@ -596,9 +557,8 @@ public class OrderServiceTests
     {
         var mockRepository = new Mock<IOrderRepository>();
 
-        mockRepository
-            .Setup(r => r.GetOrderHistoryAsync(
-                1, It.IsAny<CancellationToken>()))
+        mockRepository.Setup(r => r.GetOrderHistoryAsync(
+            1, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new List<Order>());
 
         var service = new OrderService(mockRepository.Object);
@@ -618,14 +578,10 @@ public class OrderServiceTests
         var service = new OrderService(mockRepository.Object);
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(
-            () => service.GetOrderHistoryAsync(
-                0, CancellationToken.None));
+            () => service.GetOrderHistoryAsync(0, CancellationToken.None));
 
-        mockRepository.Verify(
-            r => r.GetOrderHistoryAsync(
-                It.IsAny<int>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+        mockRepository.Verify(r => r.GetOrderHistoryAsync(
+            It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     // TEST 13: Get specific order details
@@ -633,13 +589,10 @@ public class OrderServiceTests
     public async Task GetOrderDetailsAsync_ShouldReturnOrder_WhenOrderExists()
     {
         var order = CreateOrder(100, 1);
-
         var mockRepository = new Mock<IOrderRepository>();
 
-        mockRepository
-            .Setup(r => r.GetOrderDetailsAsync(
-                1, 100, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(order);
+        mockRepository.Setup(r => r.GetOrderDetailsAsync(
+            1, 100, It.IsAny<CancellationToken>())).ReturnsAsync(order);
 
         var service = new OrderService(mockRepository.Object);
 
@@ -648,7 +601,7 @@ public class OrderServiceTests
 
         Assert.NotNull(result);
         Assert.Equal(100, result.OrderId);
-        Assert.Equal(1, result.Items.Count);
+        Assert.Single(result.Items);
         Assert.Equal("Laptop", result.Items[0].ProductName);
         Assert.Equal(2, result.Items[0].Quantity);
         Assert.Equal(50000m, result.Items[0].UnitPrice);
@@ -656,10 +609,8 @@ public class OrderServiceTests
         Assert.Equal("COD", result.PaymentMethod);
         Assert.Equal("Success", result.PaymentStatus);
 
-        mockRepository.Verify(
-            r => r.GetOrderDetailsAsync(
-                1, 100, It.IsAny<CancellationToken>()),
-            Times.Once);
+        mockRepository.Verify(r => r.GetOrderDetailsAsync(
+            1, 100, It.IsAny<CancellationToken>()), Times.Once);
     }
 
     // TEST 14: Order does not exist or does not belong to customer
@@ -668,9 +619,8 @@ public class OrderServiceTests
     {
         var mockRepository = new Mock<IOrderRepository>();
 
-        mockRepository
-            .Setup(r => r.GetOrderDetailsAsync(
-                1, 999, It.IsAny<CancellationToken>()))
+        mockRepository.Setup(r => r.GetOrderDetailsAsync(
+            1, 999, It.IsAny<CancellationToken>()))
             .ReturnsAsync((Order?)null);
 
         var service = new OrderService(mockRepository.Object);
@@ -689,15 +639,11 @@ public class OrderServiceTests
         var service = new OrderService(mockRepository.Object);
 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(
-            () => service.GetOrderDetailsAsync(
-                0, 100, CancellationToken.None));
+            () => service.GetOrderDetailsAsync(0, 100, CancellationToken.None));
 
-        mockRepository.Verify(
-            r => r.GetOrderDetailsAsync(
-                It.IsAny<int>(),
-                It.IsAny<int>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+        mockRepository.Verify(r => r.GetOrderDetailsAsync(
+            It.IsAny<int>(), It.IsAny<int>(),
+            It.IsAny<CancellationToken>()), Times.Never);
     }
 
     // TEST 16: Invalid order ID
@@ -708,16 +654,244 @@ public class OrderServiceTests
         var service = new OrderService(mockRepository.Object);
 
         var exception = await Assert.ThrowsAsync<InvalidOperationException>(
-            () => service.GetOrderDetailsAsync(
-                1, 0, CancellationToken.None));
+            () => service.GetOrderDetailsAsync(1, 0, CancellationToken.None));
 
         Assert.Equal("Invalid order ID.", exception.Message);
 
-        mockRepository.Verify(
-            r => r.GetOrderDetailsAsync(
-                It.IsAny<int>(),
-                It.IsAny<int>(),
-                It.IsAny<CancellationToken>()),
-            Times.Never);
+        mockRepository.Verify(r => r.GetOrderDetailsAsync(
+            It.IsAny<int>(), It.IsAny<int>(),
+            It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    // TEST 17: Successfully cancel a Paid order
+    [Fact]
+    public async Task CancelOrderAsync_ShouldCancelPaidOrder_AndRefundPayment()
+    {
+        var order = CreateOrder();
+        var mockRepository = CreateCancellationRepository(order);
+        var service = new OrderService(mockRepository.Object);
+
+        var result = await service.CancelOrderAsync(
+            1, 100, CancellationToken.None);
+
+        Assert.True(result);
+        Assert.Equal("Cancelled", order.OrderStatus);
+        Assert.Equal("Refunded", order.Payments.First().PaymentStatus);
+
+        mockRepository.Verify(r => r.RestoreInventoryAsync(
+            1, 2, It.IsAny<CancellationToken>()), Times.Once);
+
+        mockRepository.Verify(r => r.TryCancelOrderAsync(
+            1, 100, It.IsAny<CancellationToken>()), Times.Once);
+
+        mockRepository.Verify(r => r.CommitTransactionAsync(
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    // TEST 18: Successfully cancel a Pending order
+    [Fact]
+    public async Task CancelOrderAsync_ShouldCancelPendingOrder_AndRestoreStock()
+    {
+        var order = CreateOrder();
+        order.OrderStatus = "Pending";
+        order.Payments.First().PaymentStatus = "Pending";
+
+        var mockRepository = CreateCancellationRepository(order);
+        var service = new OrderService(mockRepository.Object);
+
+        var result = await service.CancelOrderAsync(
+            1, 100, CancellationToken.None);
+
+        Assert.True(result);
+        Assert.Equal("Cancelled", order.OrderStatus);
+        Assert.Equal("Pending", order.Payments.First().PaymentStatus);
+
+        mockRepository.Verify(r => r.RestoreInventoryAsync(
+            1, 2, It.IsAny<CancellationToken>()), Times.Once);
+
+        mockRepository.Verify(r => r.CommitTransactionAsync(
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    // TEST 19: Order not found
+    [Fact]
+    public async Task CancelOrderAsync_ShouldThrowException_WhenOrderIsNotFound()
+    {
+        var mockRepository = new Mock<IOrderRepository>();
+
+        mockRepository.Setup(r => r.BeginTransactionAsync(
+            It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
+
+        mockRepository.Setup(r => r.GetOrderForCancellationAsync(
+            1, 999, It.IsAny<CancellationToken>()))
+            .ReturnsAsync((Order?)null);
+
+        mockRepository.Setup(r => r.RollbackTransactionAsync(
+            It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
+
+        var service = new OrderService(mockRepository.Object);
+
+        await Assert.ThrowsAsync<KeyNotFoundException>(
+            () => service.CancelOrderAsync(1, 999, CancellationToken.None));
+
+        mockRepository.Verify(r => r.RollbackTransactionAsync(
+            It.IsAny<CancellationToken>()), Times.Once);
+
+        mockRepository.Verify(r => r.RestoreInventoryAsync(
+            It.IsAny<int>(), It.IsAny<int>(),
+            It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    // TEST 20: Another customer's order cannot be cancelled
+    [Fact]
+    public async Task CancelOrderAsync_ShouldThrowException_WhenOrderBelongsToAnotherCustomer()
+    {
+        var mockRepository = new Mock<IOrderRepository>();
+
+        mockRepository.Setup(r => r.BeginTransactionAsync(
+            It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
+
+        mockRepository.Setup(r => r.GetOrderForCancellationAsync(
+            1, 100, It.IsAny<CancellationToken>()))
+            .ReturnsAsync((Order?)null);
+
+        mockRepository.Setup(r => r.RollbackTransactionAsync(
+            It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
+
+        var service = new OrderService(mockRepository.Object);
+
+        await Assert.ThrowsAsync<KeyNotFoundException>(
+            () => service.CancelOrderAsync(1, 100, CancellationToken.None));
+
+        mockRepository.Verify(r => r.RestoreInventoryAsync(
+            It.IsAny<int>(), It.IsAny<int>(),
+            It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    // TEST 21: Already cancelled order
+    [Fact]
+    public async Task CancelOrderAsync_ShouldThrowException_WhenOrderIsAlreadyCancelled()
+    {
+        var order = CreateOrder();
+        order.OrderStatus = "Cancelled";
+
+        var mockRepository = CreateCancellationRepository(order);
+        var service = new OrderService(mockRepository.Object);
+
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => service.CancelOrderAsync(1, 100, CancellationToken.None));
+
+        Assert.Equal("This order cannot be cancelled.", exception.Message);
+
+        mockRepository.Verify(r => r.TryCancelOrderAsync(
+            It.IsAny<int>(), It.IsAny<int>(),
+            It.IsAny<CancellationToken>()), Times.Never);
+
+        mockRepository.Verify(r => r.RestoreInventoryAsync(
+            It.IsAny<int>(), It.IsAny<int>(),
+            It.IsAny<CancellationToken>()), Times.Never);
+
+        mockRepository.Verify(r => r.RollbackTransactionAsync(
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    // TEST 22: Shipped order cannot be cancelled
+    [Fact]
+    public async Task CancelOrderAsync_ShouldThrowException_WhenOrderIsShipped()
+    {
+        var order = CreateOrder();
+        order.OrderStatus = "Shipped";
+
+        var mockRepository = CreateCancellationRepository(order);
+        var service = new OrderService(mockRepository.Object);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => service.CancelOrderAsync(1, 100, CancellationToken.None));
+
+        mockRepository.Verify(r => r.RestoreInventoryAsync(
+            It.IsAny<int>(), It.IsAny<int>(),
+            It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    // TEST 23: Delivered order cannot be cancelled
+    [Fact]
+    public async Task CancelOrderAsync_ShouldThrowException_WhenOrderIsDelivered()
+    {
+        var order = CreateOrder();
+        order.OrderStatus = "Delivered";
+
+        var mockRepository = CreateCancellationRepository(order);
+        var service = new OrderService(mockRepository.Object);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => service.CancelOrderAsync(1, 100, CancellationToken.None));
+
+        mockRepository.Verify(r => r.RestoreInventoryAsync(
+            It.IsAny<int>(), It.IsAny<int>(),
+            It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    // TEST 24: Invalid customer ID
+    [Fact]
+    public async Task CancelOrderAsync_ShouldThrowException_WhenUserIdIsInvalid()
+    {
+        var mockRepository = new Mock<IOrderRepository>();
+        var service = new OrderService(mockRepository.Object);
+
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(
+            () => service.CancelOrderAsync(0, 100, CancellationToken.None));
+
+        mockRepository.Verify(r => r.BeginTransactionAsync(
+            It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    // TEST 25: Invalid order ID
+    [Fact]
+    public async Task CancelOrderAsync_ShouldThrowException_WhenOrderIdIsInvalid()
+    {
+        var mockRepository = new Mock<IOrderRepository>();
+        var service = new OrderService(mockRepository.Object);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => service.CancelOrderAsync(1, 0, CancellationToken.None));
+
+        mockRepository.Verify(r => r.BeginTransactionAsync(
+            It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    // TEST 26: Stock restoration failure causes rollback
+    [Fact]
+    public async Task CancelOrderAsync_ShouldRollback_WhenStockRestorationFails()
+    {
+        var order = CreateOrder();
+
+        var mockRepository = CreateCancellationRepository(
+            order,
+            cancellationSuccessful: true,
+            inventoryRestorationSuccessful: false);
+
+        var service = new OrderService(mockRepository.Object);
+
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => service.CancelOrderAsync(1, 100, CancellationToken.None));
+
+        Assert.Equal(
+            "Unable to restore stock for product 1.",
+            exception.Message);
+
+        mockRepository.Verify(r => r.TryCancelOrderAsync(
+            1, 100, It.IsAny<CancellationToken>()), Times.Once);
+
+        mockRepository.Verify(r => r.RestoreInventoryAsync(
+            1, 2, It.IsAny<CancellationToken>()), Times.Once);
+
+        mockRepository.Verify(r => r.SaveChangesAsync(
+            It.IsAny<CancellationToken>()), Times.Never);
+
+        mockRepository.Verify(r => r.CommitTransactionAsync(
+            It.IsAny<CancellationToken>()), Times.Never);
+
+        mockRepository.Verify(r => r.RollbackTransactionAsync(
+            It.IsAny<CancellationToken>()), Times.Once);
     }
 }

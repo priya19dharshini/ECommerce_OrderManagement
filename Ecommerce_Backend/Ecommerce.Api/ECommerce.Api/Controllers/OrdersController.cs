@@ -19,7 +19,10 @@ public class OrdersController : ControllerBase
         _orderService = orderService;
     }
 
-    // Checkout
+    // ==========================================
+    // CHECKOUT
+    // ==========================================
+
     [HttpPost("checkout")]
     public async Task<IActionResult> Checkout(
         [FromBody] CheckoutRequestDto request,
@@ -61,7 +64,10 @@ public class OrdersController : ControllerBase
         }
     }
 
-    // Get customer's order history
+    // ==========================================
+    // ORDER HISTORY
+    // ==========================================
+
     [HttpGet]
     public async Task<IActionResult> GetOrderHistory(
         CancellationToken cancellationToken)
@@ -84,7 +90,10 @@ public class OrdersController : ControllerBase
         return Ok(orders);
     }
 
-    // Get details of a specific order
+    // ==========================================
+    // ORDER DETAILS
+    // ==========================================
+
     [HttpGet("{orderId:int}")]
     public async Task<IActionResult> GetOrderDetails(
         int orderId,
@@ -123,5 +132,76 @@ public class OrdersController : ControllerBase
         }
 
         return Ok(order);
+    }
+
+    // ==========================================
+    // CANCEL ORDER
+    // ==========================================
+
+    [HttpPost("{orderId:int}/cancel")]
+    public async Task<IActionResult> CancelOrder(
+        int orderId,
+        CancellationToken cancellationToken)
+    {
+        var userIdClaim = User.FindFirstValue(
+            ClaimTypes.NameIdentifier);
+
+        if (!int.TryParse(userIdClaim, out int userId))
+        {
+            return Unauthorized(new
+            {
+                message = "Invalid customer authentication."
+            });
+        }
+
+        if (orderId <= 0)
+        {
+            return BadRequest(new
+            {
+                message = "Invalid order ID."
+            });
+        }
+
+        try
+        {
+            var result = await _orderService.CancelOrderAsync(
+                userId,
+                orderId,
+                cancellationToken);
+
+            if (!result)
+            {
+                return Conflict(new
+                {
+                    message = "Unable to cancel this order."
+                });
+            }
+
+            return Ok(new
+            {
+                message = "Order cancelled successfully. Refund status updated where applicable."
+            });
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new
+            {
+                message = ex.Message
+            });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(new
+            {
+                message = ex.Message
+            });
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            return Unauthorized(new
+            {
+                message = ex.Message
+            });
+        }
     }
 }

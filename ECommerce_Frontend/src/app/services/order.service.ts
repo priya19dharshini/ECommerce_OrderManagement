@@ -40,4 +40,11 @@ export class OrderService {
       `${this.apiUrl}/${orderId}`
     );
   }
+
+  cancelOrder(orderId: number): Observable<{ message: string }> {
+  return this.http.post<{ message: string }>(
+    `${this.apiUrl}/${orderId}/cancel`,
+    {}
+  );
+}
 }

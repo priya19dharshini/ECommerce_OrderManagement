@@ -29,6 +29,10 @@ export class OrderDetails implements OnInit {
   loading = false;
   errorMessage = '';
 
+  cancelling = false;
+  successMessage = '';
+  cancellationError = '';
+
   ngOnInit(): void {
     const orderId = Number(this.route.snapshot.paramMap.get('id'));
 
@@ -69,6 +73,67 @@ export class OrderDetails implements OnInit {
         } else {
           this.errorMessage =
             'Unable to load order details. Please try again.';
+        }
+
+        this.cdr.detectChanges();
+      }
+
+    });
+  }
+
+  get canCancelOrder(): boolean {
+    return this.order?.orderStatus === 'Pending' ||
+           this.order?.orderStatus === 'Paid';
+  }
+
+  cancelOrder(): void {
+
+    if (!this.order || !this.canCancelOrder || this.cancelling) {
+      return;
+    }
+
+    const confirmed = window.confirm(
+      `Are you sure you want to cancel Order #${this.order.orderId}?`
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    this.cancelling = true;
+    this.successMessage = '';
+    this.cancellationError = '';
+
+    this.orderService.cancelOrder(this.order.orderId).subscribe({
+
+      next: (response) => {
+        this.cancelling = false;
+        this.successMessage =
+          response.message || 'Order cancelled successfully.';
+
+        this.loadOrderDetails(this.order!.orderId);
+
+        this.cdr.detectChanges();
+      },
+
+      error: (error) => {
+        console.error('Order cancellation error:', error);
+
+        this.cancelling = false;
+
+        if (error.status === 404) {
+          this.cancellationError = 'Order not found.';
+        } else if (error.status === 409) {
+          this.cancellationError =
+            error.error?.message ||
+            'This order cannot be cancelled.';
+        } else if (error.status === 401 || error.status === 403) {
+          this.cancellationError =
+            'You are not authorized to cancel this order.';
+        } else {
+          this.cancellationError =
+            error.error?.message ||
+            'Unable to cancel the order. Please try again.';
         }
 
         this.cdr.detectChanges();
