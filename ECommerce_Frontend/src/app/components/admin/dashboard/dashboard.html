@@ -1,0 +1,122 @@
+
+<div class="dashboard-container">
+
+  <div class="dashboard-header">
+    <div>
+      <h1>Admin Dashboard</h1>
+      <p>Overview of your e-commerce business</p>
+    </div>
+  </div>
+
+  <div *ngIf="isLoading" class="loading">
+    Loading dashboard...
+  </div>
+
+  <div *ngIf="errorMessage" class="error-message">
+    {{ errorMessage }}
+  </div>
+
+  <ng-container *ngIf="!isLoading && summary">
+
+    <!-- Summary Cards -->
+    <section class="summary-grid">
+
+      <div class="summary-card sales-card">
+        <div class="card-icon">₹</div>
+        <div>
+          <h3>Total Sales</h3>
+          <h2>{{ summary.totalSales | currency:'INR':'symbol':'1.2-2' }}</h2>
+        </div>
+      </div>
+
+      <div class="summary-card orders-card">
+        <div class="card-icon">▣</div>
+        <div>
+          <h3>Total Orders</h3>
+          <h2>{{ summary.totalOrders }}</h2>
+        </div>
+      </div>
+
+      <div class="summary-card products-card">
+        <div class="card-icon">□</div>
+        <div>
+          <h3>Total Products</h3>
+          <h2>{{ summary.totalProducts }}</h2>
+        </div>
+      </div>
+
+      <div class="summary-card customers-card">
+        <div class="card-icon">♙</div>
+        <div>
+          <h3>Total Customers</h3>
+          <h2>{{ summary.totalCustomers }}</h2>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Sales Statistics -->
+    <section *ngIf="statistics" class="statistics-section">
+
+      <h2>Sales Statistics</h2>
+
+      <div class="statistics-grid">
+
+        <!-- Order Status -->
+        <div class="statistics-card">
+          <h3>Order Status Summary</h3>
+
+          <div *ngIf="statistics.orderStatusSummary.length === 0">
+            No order statistics available.
+          </div>
+
+          <div
+            class="stat-row"
+            *ngFor="let status of statistics.orderStatusSummary">
+
+            <span>{{ status.orderStatus }}</span>
+            <strong>{{ status.orderCount }}</strong>
+
+          </div>
+        </div>
+
+        <!-- Product Sales -->
+        <div class="statistics-card">
+          <h3>Product-wise Sales</h3>
+
+          <div *ngIf="statistics.productSales.length === 0">
+            No product sales available.
+          </div>
+
+          <div class="table-wrapper"
+               *ngIf="statistics.productSales.length > 0">
+
+            <table>
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Quantity Sold</th>
+                  <th>Revenue</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <tr *ngFor="let product of statistics.productSales">
+                  <td>{{ product.productName }}</td>
+                  <td>{{ product.totalQuantitySold }}</td>
+                  <td>
+                    {{ product.totalRevenue | currency:'INR':'symbol':'1.2-2' }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </ng-container>
+
+</div>

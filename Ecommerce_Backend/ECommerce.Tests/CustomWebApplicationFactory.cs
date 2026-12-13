@@ -7,57 +7,55 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
-namespace ECommerce.Tests
+namespace ECommerce.Tests;
+
+public class CustomWebApplicationFactory
+    : WebApplicationFactory<Program>
 {
-    public class CustomWebApplicationFactory
-        : WebApplicationFactory<Program>
+    private const string TestSecretKey =
+        "TestSecretKeyForECommerceIntegrationTests123456789";
+
+    private readonly string _databaseName =
+        $"ECommerceAuthorizationTestDB_{Guid.NewGuid()}";
+
+    public CustomWebApplicationFactory()
     {
-        private const string TestSecretKey =
-            "TestSecretKeyForECommerceIntegrationTests123456789";
+        Environment.SetEnvironmentVariable(
+            "JwtSettings__SecretKey",
+            TestSecretKey);
 
-        private readonly string _databaseName =
-            $"ECommerceAuthorizationTestDB_{Guid.NewGuid()}";
+        Environment.SetEnvironmentVariable(
+            "JwtSettings__Issuer",
+            "ECommerceApi");
 
-        public CustomWebApplicationFactory()
+        Environment.SetEnvironmentVariable(
+            "JwtSettings__Audience",
+            "ECommerceClient");
+
+        Environment.SetEnvironmentVariable(
+            "JwtSettings__ExpiryMinutes",
+            "60");
+    }
+
+    protected override void ConfigureWebHost(
+        IWebHostBuilder builder)
+    {
+        builder.UseEnvironment("Testing");
+
+        builder.ConfigureServices(services =>
         {
-            Environment.SetEnvironmentVariable(
-                "JwtSettings__SecretKey",
-                TestSecretKey);
+            // Remove the existing SQL Server DbContext registrations.
+            services.RemoveAll<AppDbContext>();
+            services.RemoveAll<DbContextOptions<AppDbContext>>();
 
-            Environment.SetEnvironmentVariable(
-                "JwtSettings__Issuer",
-                "ECommerceApi");
+            services.RemoveAll<
+                IDbContextOptionsConfiguration<AppDbContext>>();
 
-            Environment.SetEnvironmentVariable(
-                "JwtSettings__Audience",
-                "ECommerceClient");
-
-            Environment.SetEnvironmentVariable(
-                "JwtSettings__ExpiryMinutes",
-                "60");
-        }
-
-        protected override void ConfigureWebHost(
-            IWebHostBuilder builder)
-        {
-            builder.UseEnvironment("Testing");
-
-            builder.ConfigureServices(services =>
+            // Register an isolated InMemory database.
+            services.AddDbContext<AppDbContext>(options =>
             {
-                // Remove the existing DbContext registrations.
-                services.RemoveAll<AppDbContext>();
-                services.RemoveAll<DbContextOptions<AppDbContext>>();
-
-                // Remove the SQL Server provider configuration.
-                services.RemoveAll<
-                    IDbContextOptionsConfiguration<AppDbContext>>();
-
-                // Register an isolated InMemory database for testing.
-                services.AddDbContext<AppDbContext>(options =>
-                {
-                    options.UseInMemoryDatabase(_databaseName);
-                });
+                options.UseInMemoryDatabase(_databaseName);
             });
-        }
+        });
     }
 }

@@ -1,4 +1,7 @@
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+
 import { OrderHistory } from './order-history';
 
 describe('OrderHistory', () => {
@@ -8,10 +11,14 @@ describe('OrderHistory', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [OrderHistory],
+      providers: [
+        provideRouter([])
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(OrderHistory);
     component = fixture.componentInstance;
+
     await fixture.whenStable();
   });
 

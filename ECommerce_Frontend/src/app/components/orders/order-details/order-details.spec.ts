@@ -78,7 +78,8 @@ describe('OrderDetails', () => {
 
     const element: HTMLElement = fixture.nativeElement;
 
-    expect(element.textContent).toContain('Order #1');
+    expect(element.textContent).toContain('ORDER ID');
+    expect(element.textContent).toContain('#1');
     expect(element.textContent).toContain('Test Product');
     expect(element.textContent).toContain('Chennai, Tamil Nadu');
   });

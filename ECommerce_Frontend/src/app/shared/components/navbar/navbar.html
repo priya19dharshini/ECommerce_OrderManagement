@@ -12,11 +12,12 @@
       <p class="menu-heading">MAIN MENU</p>
 
       <button
-        routerLink="/categories"
-        (click)="selectMenu('Dashboard')">
-        <span>⌂</span>
-        Dashboard
-      </button>
+  routerLink="/admin/dashboard"
+  routerLinkActive="active"
+  (click)="selectMenu('Dashboard')">
+  <span>⌂</span>
+  Dashboard
+</button>
 
       <p class="menu-heading">MANAGEMENT</p>
 
@@ -84,11 +85,11 @@
       </button>
 
       <button
-  routerLink="/orders"
-  (click)="selectMenu('My Orders')">
-  <span>▤</span>
-  My Orders
-</button>
+        routerLink="/orders"
+        (click)="selectMenu('My Orders')">
+        <span>▤</span>
+        My Orders
+      </button>
 
       <p class="menu-heading">ACCOUNT</p>
 

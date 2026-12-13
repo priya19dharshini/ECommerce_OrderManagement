@@ -15,7 +15,7 @@ import { OrderHistory } from './components/orders/order-history/order-history';
 import { OrderDetails } from './components/orders/order-details/order-details';
 import { Register } from './components/auth/register/register';
 import { Login } from './components/auth/login/login';
-
+import { Dashboard } from './components/admin/dashboard/dashboard';
 import { authGuard } from './guards/auth-guard';
 import { roleGuard } from './guards/role-guard';
 
@@ -95,6 +95,14 @@ export const routes: Routes = [
   component: OrderDetails,
   canActivate: [authGuard, roleGuard],
   data: { role: 'Customer' }
+},
+
+  // Admin-only Dashboard
+{
+  path: 'admin/dashboard',
+  component: Dashboard,
+  canActivate: [authGuard, roleGuard],
+  data: { role: 'Admin' }
 },
 
   // Wildcard route
