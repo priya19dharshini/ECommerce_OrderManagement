@@ -58,7 +58,7 @@ public class OrderService : IOrderService
 
             var orderItems = new List<OrderItem>();
 
-            // 2. Validate products and inventory.
+            // 2. Validate products and initial stock availability.
             foreach (var cartItem in cart.CartItems)
             {
                 var product = cartItem.Product;
@@ -87,7 +87,7 @@ public class OrderService : IOrderService
                         $"Insufficient stock for {product.ProductName}.");
                 }
 
-                // 3. Capture current price at purchase time.
+                // 3. Capture current product price.
                 var orderItem = new OrderItem
                 {
                     ProductId = product.ProductId,
@@ -101,7 +101,7 @@ public class OrderService : IOrderService
                 totalAmount += product.Price * cartItem.Quantity;
             }
 
-            // 4. Create the order.
+            // 4. Create order.
             var order = new Order
             {
                 UserId = userId,
@@ -120,24 +120,20 @@ public class OrderService : IOrderService
             await _orderRepository.SaveChangesAsync(
                 cancellationToken);
 
-            // 5. Reduce inventory.
+            // 5. Atomically reduce inventory.
             foreach (var cartItem in cart.CartItems)
             {
-                var inventory =
-                    await _orderRepository.GetInventoryByProductIdAsync(
+                var stockUpdated =
+                    await _orderRepository.TryReduceInventoryAsync(
                         cartItem.ProductId,
+                        cartItem.Quantity,
                         cancellationToken);
 
-                // Recheck in case inventory is unavailable.
-                if (inventory == null ||
-                    inventory.AvailableStock < cartItem.Quantity)
+                if (!stockUpdated)
                 {
                     throw new InvalidOperationException(
                         "Inventory changed during checkout. Please try again.");
                 }
-
-                inventory.AvailableStock -= cartItem.Quantity;
-                inventory.LastUpdated = DateTime.UtcNow;
             }
 
             // 6. Simulate successful payment.
@@ -159,7 +155,7 @@ public class OrderService : IOrderService
                 cart,
                 cancellationToken);
 
-            // 8. Save all remaining changes.
+            // 8. Save remaining changes.
             await _orderRepository.SaveChangesAsync(
                 cancellationToken);
 
@@ -167,7 +163,7 @@ public class OrderService : IOrderService
             await _orderRepository.CommitTransactionAsync(
                 cancellationToken);
 
-            // 10. Return order response.
+            // 10. Return response.
             return new OrderResponseDto
             {
                 OrderId = order.OrderId,

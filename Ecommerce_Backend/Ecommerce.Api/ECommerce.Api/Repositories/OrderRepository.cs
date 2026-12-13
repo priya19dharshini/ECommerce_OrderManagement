@@ -39,6 +39,29 @@ public class OrderRepository : IOrderRepository
                 cancellationToken);
     }
 
+    // Atomic stock reduction.
+    public async Task<bool> TryReduceInventoryAsync(
+        int productId,
+        int quantity,
+        CancellationToken cancellationToken)
+    {
+        var affectedRows = await _context.Inventory
+            .Where(i =>
+                i.ProductId == productId &&
+                i.AvailableStock >= quantity)
+            .ExecuteUpdateAsync(
+                setters => setters
+                    .SetProperty(
+                        i => i.AvailableStock,
+                        i => i.AvailableStock - quantity)
+                    .SetProperty(
+                        i => i.LastUpdated,
+                        DateTime.UtcNow),
+                cancellationToken);
+
+        return affectedRows == 1;
+    }
+
     public async Task AddOrderAsync(
         Order order,
         CancellationToken cancellationToken)

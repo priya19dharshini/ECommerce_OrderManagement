@@ -13,6 +13,11 @@ public interface IOrderRepository
         int productId,
         CancellationToken cancellationToken);
 
+    Task<bool> TryReduceInventoryAsync(
+        int productId,
+        int quantity,
+        CancellationToken cancellationToken);
+
     Task AddOrderAsync(
         Order order,
         CancellationToken cancellationToken);

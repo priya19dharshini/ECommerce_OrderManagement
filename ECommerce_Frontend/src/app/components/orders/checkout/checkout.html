@@ -22,12 +22,35 @@
 
     <h3>Order Confirmed!</h3>
 
-    <p><strong>Order ID:</strong> {{ order.orderId }}</p>
-    <p><strong>Order Date:</strong> {{ order.orderDate | date:'medium' }}</p>
-    <p><strong>Total Amount:</strong> {{ order.totalAmount | currency:'INR' }}</p>
-    <p><strong>Order Status:</strong> {{ order.orderStatus }}</p>
-    <p><strong>Payment Method:</strong> {{ order.paymentMethod }}</p>
-    <p><strong>Payment Status:</strong> {{ order.paymentStatus }}</p>
+    <p>
+      <strong>Order ID:</strong>
+      {{ order.orderId }}
+    </p>
+
+    <p>
+      <strong>Order Date:</strong>
+      {{ order.orderDate | date:'medium' }}
+    </p>
+
+    <p>
+      <strong>Total Amount:</strong>
+      {{ order.totalAmount | currency:'INR' }}
+    </p>
+
+    <p>
+      <strong>Order Status:</strong>
+      {{ order.orderStatus }}
+    </p>
+
+    <p>
+      <strong>Payment Method:</strong>
+      {{ order.paymentMethod }}
+    </p>
+
+    <p>
+      <strong>Payment Status:</strong>
+      {{ order.paymentStatus }}
+    </p>
 
     <h4>Purchased Items</h4>
 
@@ -51,16 +74,21 @@
       </tbody>
     </table>
 
-    <button class="btn btn-primary" (click)="goToProducts()">
+    <button
+      type="button"
+      class="btn btn-primary"
+      (click)="goToProducts()">
       Continue Shopping
     </button>
 
   </div>
 
   <!-- Checkout Form -->
-  <div *ngIf="!order && cart && cart.items.length > 0"
-       class="checkout-content">
+  <div
+    *ngIf="!order && cart && cart.items.length > 0"
+    class="checkout-content">
 
+    <!-- Cart Summary -->
     <div class="cart-summary">
 
       <h4>Order Summary</h4>
@@ -91,14 +119,21 @@
 
     </div>
 
+    <!-- Delivery Information -->
     <div class="checkout-form">
 
       <h4>Delivery Information</h4>
 
-      <form [formGroup]="checkoutForm" (ngSubmit)="placeOrder()">
+      <form
+        [formGroup]="checkoutForm"
+        (ngSubmit)="placeOrder()">
 
+        <!-- Delivery Address -->
         <div class="mb-3">
-          <label for="deliveryAddress" class="form-label">
+
+          <label
+            for="deliveryAddress"
+            class="form-label">
             Delivery Address
           </label>
 
@@ -107,21 +142,41 @@
             class="form-control"
             rows="4"
             formControlName="deliveryAddress"
+            maxlength="500"
             placeholder="Enter your complete delivery address">
           </textarea>
 
+          <!-- Address Validation -->
           <div
             *ngIf="checkoutForm.get('deliveryAddress')?.touched &&
                    checkoutForm.get('deliveryAddress')?.invalid"
-            class="text-danger">
+            class="text-danger mt-1">
 
-            Delivery address is required (maximum 500 characters).
+            <span
+              *ngIf="checkoutForm.get('deliveryAddress')?.errors?.['required']">
+              Delivery address is required.
+            </span>
+
+            <span
+              *ngIf="checkoutForm.get('deliveryAddress')?.errors?.['whitespace']">
+              Address cannot contain only spaces.
+            </span>
+
+            <span
+              *ngIf="checkoutForm.get('deliveryAddress')?.errors?.['maxlength']">
+              Address cannot exceed 500 characters.
+            </span>
 
           </div>
+
         </div>
 
+        <!-- Payment Method -->
         <div class="mb-3">
-          <label for="paymentMethod" class="form-label">
+
+          <label
+            for="paymentMethod"
+            class="form-label">
             Payment Method
           </label>
 
@@ -130,15 +185,26 @@
             class="form-select"
             formControlName="paymentMethod">
 
-            <option value="COD">Cash on Delivery</option>
+            <option value="COD">
+              Cash on Delivery
+            </option>
 
           </select>
+
+          <div
+            *ngIf="checkoutForm.get('paymentMethod')?.touched &&
+                   checkoutForm.get('paymentMethod')?.invalid"
+            class="text-danger mt-1">
+            Please select a payment method.
+          </div>
+
         </div>
 
+        <!-- Place Order -->
         <button
           type="submit"
           class="btn btn-success"
-          [disabled]="loading">
+          [disabled]="loading || checkoutForm.invalid">
 
           {{ loading ? 'Placing Order...' : 'Place Order' }}
 
@@ -151,12 +217,16 @@
   </div>
 
   <!-- Empty Cart -->
-  <div *ngIf="!loading && cart && cart.items.length === 0 && !order"
-       class="alert alert-warning">
+  <div
+    *ngIf="!loading && cart && cart.items.length === 0 && !order"
+    class="alert alert-warning">
 
     Your shopping cart is empty.
 
-    <button class="btn btn-primary ms-2" (click)="goToProducts()">
+    <button
+      type="button"
+      class="btn btn-primary ms-2"
+      (click)="goToProducts()">
       Browse Products
     </button>
 
