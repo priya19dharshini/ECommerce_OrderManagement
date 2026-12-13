@@ -13,10 +13,13 @@ import { Cart } from './components/cart/cart/cart';
 import { Checkout } from './components/orders/checkout/checkout';
 import { OrderHistory } from './components/orders/order-history/order-history';
 import { OrderDetails } from './components/orders/order-details/order-details';
+
 import { Register } from './components/auth/register/register';
 import { Login } from './components/auth/login/login';
+
 import { Dashboard } from './components/admin/dashboard/dashboard';
 import { AdminOrders } from './components/admin/orders/admin-orders';
+import { InventoryComponent } from './components/admin/inventory/inventory';
 
 import { authGuard } from './guards/auth-guard';
 import { roleGuard } from './guards/role-guard';
@@ -90,29 +93,36 @@ export const routes: Routes = [
     canActivate: [authGuard, roleGuard],
     data: { role: 'Customer' }
   },
-
-
-{
-  path: 'orders/:id',
-  component: OrderDetails,
-  canActivate: [authGuard, roleGuard],
-  data: { role: 'Customer' }
-},
+  {
+    path: 'orders/:id',
+    component: OrderDetails,
+    canActivate: [authGuard, roleGuard],
+    data: { role: 'Customer' }
+  },
 
   // Admin-only Dashboard
-{
-  path: 'admin/dashboard',
-  component: Dashboard,
-  canActivate: [authGuard, roleGuard],
-  data: { role: 'Admin' }
-},
+  {
+    path: 'admin/dashboard',
+    component: Dashboard,
+    canActivate: [authGuard, roleGuard],
+    data: { role: 'Admin' }
+  },
 
-{
-  path: 'admin/orders',
-  component: AdminOrders,
-  canActivate: [authGuard, roleGuard],
-  data: { role: 'Admin' }
-},
+  // Admin-only Order Management
+  {
+    path: 'admin/orders',
+    component: AdminOrders,
+    canActivate: [authGuard, roleGuard],
+    data: { role: 'Admin' }
+  },
+
+  // Admin-only Inventory Management
+  {
+    path: 'admin/inventory',
+    component: InventoryComponent,
+    canActivate: [authGuard, roleGuard],
+    data: { role: 'Admin' }
+  },
 
   // Wildcard route
   { path: '**', redirectTo: 'register' }

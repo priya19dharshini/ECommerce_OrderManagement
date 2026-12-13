@@ -43,10 +43,14 @@
   Orders
 </button>
 
-      <button (click)="selectMenu('Inventory')">
+       <button
+        routerLink="/admin/inventory"
+        routerLinkActive="active"
+        (click)="selectMenu('Inventory')">
         <span>▣</span>
         Inventory
       </button>
+
 
       <p class="menu-heading">OTHER</p>
 

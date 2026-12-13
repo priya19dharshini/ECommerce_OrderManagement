@@ -1,0 +1,279 @@
+
+<div class="inventory-page">
+
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <div>
+      <span class="page-label">ADMINISTRATION / INVENTORY</span>
+      <h2>Inventory Management</h2>
+      <p>Monitor product availability and manage your stock levels.</p>
+    </div>
+
+    <button class="refresh-btn"
+            (click)="loadInventory()"
+            [disabled]="loading()">
+      <span>↻</span> Refresh
+    </button>
+  </div>
+
+  <!-- SUMMARY CARDS -->
+  <div class="summary-grid">
+
+    <div class="summary-card">
+      <div class="summary-icon products-icon">▦</div>
+      <div>
+        <p>Total Products</p>
+        <h3>{{ inventory().length }}</h3>
+        <span>Products tracked</span>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon stock-icon">▣</div>
+      <div>
+        <p>Total Available Units</p>
+        <h3>{{ totalStock() }}</h3>
+        <span>Units in inventory</span>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon low-icon">!</div>
+      <div>
+        <p>Low Stock Products</p>
+        <h3>{{ lowStockCount() }}</h3>
+        <span>At or below reorder level</span>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon active-icon">✓</div>
+      <div>
+        <p>Healthy Stock</p>
+        <h3>{{ inStockCount() }}</h3>
+        <span>Above reorder level</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ALERT MESSAGES -->
+  @if (successMessage()) {
+    <div class="message success-message">
+      <span>✓</span> {{ successMessage() }}
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <div class="message error-message">
+      <span>!</span> {{ errorMessage() }}
+    </div>
+  }
+
+  <!-- INVENTORY TABLE -->
+  <div class="inventory-card">
+
+    <div class="table-header">
+      <div>
+        <h3>Product Inventory</h3>
+        <p>View and manage available product stock.</p>
+      </div>
+
+      <div class="search-box">
+        <span>⌕</span>
+        <input
+          type="text"
+          placeholder="Search product or ID..."
+          [value]="searchTerm()"
+          (input)="searchTerm.set($any($event.target).value)">
+      </div>
+    </div>
+
+    @if (loading()) {
+      <div class="loading-state">
+        <div class="spinner-border text-primary"></div>
+        <p>Loading inventory...</p>
+      </div>
+    } @else {
+
+      <div class="table-responsive">
+        <table class="inventory-table">
+          <thead>
+            <tr>
+              <th>PRODUCT</th>
+              <th>PRICE</th>
+              <th>AVAILABLE STOCK</th>
+              <th>REORDER LEVEL</th>
+              <th>STATUS</th>
+              <th>LAST UPDATED</th>
+              <th>ACTION</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (item of filteredInventory(); track item.inventoryId) {
+              <tr>
+                <td>
+                  <div class="product-cell">
+                    <div class="product-avatar">
+                      {{ item.productName.charAt(0).toUpperCase() }}
+                    </div>
+                    <div>
+                      <strong>{{ item.productName }}</strong>
+                      <small>Product #{{ item.productId }}</small>
+                    </div>
+                  </div>
+                </td>
+
+                <td class="price">
+                  {{ item.price | currency:'INR' }}
+                </td>
+
+                <td>
+                  <strong class="stock-number">
+                    {{ item.availableStock }}
+                  </strong>
+                  <span class="unit-label">units</span>
+                </td>
+
+                <td>{{ item.reorderLevel }}</td>
+
+                <td>
+                  @if (item.availableStock === 0) {
+                    <span class="status-badge out-of-stock">
+                      Out of Stock
+                    </span>
+                  } @else if (item.availableStock <= item.reorderLevel) {
+                    <span class="status-badge low-stock">
+                      Low Stock
+                    </span>
+                  } @else {
+                    <span class="status-badge in-stock">
+                      In Stock
+                    </span>
+                  }
+                </td>
+
+                <td class="date-cell">
+                  {{ item.lastUpdated | date:'mediumDate' }}
+                </td>
+
+                <td>
+                  <button
+                    class="adjust-btn"
+                    (click)="selectProduct(item.productId)">
+                    Adjust Stock
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7" class="empty-state">
+                  No inventory records found.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+    <div class="table-footer">
+      Showing {{ filteredInventory().length }} of {{ inventory().length }} products
+    </div>
+
+  </div>
+
+  <!-- STOCK ADJUSTMENT PANEL -->
+  @if (selectedProduct(); as product) {
+    <div class="adjustment-card">
+
+      <div class="adjustment-header">
+        <div>
+          <span class="page-label">INVENTORY ACTION</span>
+          <h3>Adjust Stock</h3>
+          <p>Update the available quantity for this product.</p>
+        </div>
+
+        <button class="close-btn"
+                (click)="closeAdjustment()">
+          ✕
+        </button>
+      </div>
+
+      <div class="selected-product">
+        <div class="product-avatar large-avatar">
+          {{ product.productName.charAt(0).toUpperCase() }}
+        </div>
+
+        <div>
+          <strong>{{ product.productName }}</strong>
+          <small>Product ID: {{ product.productId }}</small>
+        </div>
+
+        <div class="current-stock">
+          <span>Current Stock</span>
+          <strong>{{ product.availableStock }}</strong>
+        </div>
+      </div>
+
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label for="operation">Stock Operation</label>
+          <select
+            id="operation"
+            class="form-control"
+            [(ngModel)]="operation">
+            <option value="Add">Add Stock</option>
+            <option value="Reduce">Reduce Stock</option>
+            <option value="Set">Set Available Stock</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="quantity">
+            {{ operation === 'Set' ? 'New Stock Quantity' : 'Quantity' }}
+          </label>
+
+          <input
+            id="quantity"
+            type="number"
+            class="form-control"
+            [(ngModel)]="quantity"
+            min="0"
+            step="1"
+            placeholder="Enter quantity">
+        </div>
+
+      </div>
+
+      <div class="form-hint">
+        @if (operation === 'Add') {
+          Enter the number of units to add.
+        } @else if (operation === 'Reduce') {
+          You cannot reduce more than the current available stock.
+        } @else {
+          Enter the new total stock quantity. Zero is allowed.
+        }
+      </div>
+
+      <div class="form-actions">
+        <button
+          class="cancel-btn"
+          (click)="closeAdjustment()">
+          Cancel
+        </button>
+
+        <button
+          class="save-btn"
+          (click)="adjustStock()"
+          [disabled]="loading()">
+          {{ loading() ? 'Updating...' : 'Save Changes' }}
+        </button>
+      </div>
+
+    </div>
+  }
+
+</div>

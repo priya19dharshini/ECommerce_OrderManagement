@@ -129,15 +129,31 @@ public class ProductRepository : IProductRepository
             cancellationToken);
     }
 
+
     public async Task AddAsync(
         Product product,
         CancellationToken cancellationToken)
     {
+        // Add the new product.
         await _context.Products.AddAsync(
             product, cancellationToken);
 
+        // Automatically create its inventory record.
+        var inventory = new Inventory
+        {
+            Product = product,
+            AvailableStock = 0,
+            ReorderLevel = 10,
+            LastUpdated = DateTime.UtcNow
+        };
+
+        await _context.Inventory.AddAsync(
+            inventory, cancellationToken);
+
+        // Save both records together.
         await _context.SaveChangesAsync(cancellationToken);
     }
+
 
     public async Task UpdateAsync(
         Product product,
