@@ -63,9 +63,7 @@
 
           <h4>{{ item.productName }}</h4>
 
-          <p>
-            Product ID: {{ item.productId }}
-          </p>
+          <p>Product ID: {{ item.productId }}</p>
 
           <span class="unit-price">
             {{ item.unitPrice | currency:'INR':'symbol':'1.2-2' }}
@@ -152,7 +150,17 @@
         Your cart total is calculated using the current product prices.
       </p>
 
-      <a routerLink="/products" class="cart-btn primary-btn">
+      <!-- Proceed to Checkout -->
+      <a
+        routerLink="/checkout"
+        class="cart-btn primary-btn checkout-btn">
+
+        <i class="bi bi-credit-card"></i>
+        Proceed to Checkout
+
+      </a>
+
+      <a routerLink="/products" class="cart-btn secondary-btn">
         Continue Shopping
       </a>
 

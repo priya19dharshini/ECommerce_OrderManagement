@@ -9,6 +9,7 @@ import { ProductForm } from './components/products/product-form/product-form';
 import { ProductDetails } from './components/products/product-details/product-details';
 
 import { Cart } from './components/cart/cart/cart';
+import { Checkout } from './components/orders/checkout/checkout';
 
 import { Register } from './components/auth/register/register';
 import { Login } from './components/auth/login/login';
@@ -23,7 +24,7 @@ export const routes: Routes = [
   { path: 'register', component: Register },
   { path: 'login', component: Login },
 
-  // Protected routes
+  // Protected Category routes
   {
     path: 'categories',
     component: CategoryList,
@@ -39,6 +40,8 @@ export const routes: Routes = [
     component: CategoryForm,
     canActivate: [authGuard]
   },
+
+  // Protected Product routes
   {
     path: 'products',
     component: ProductList,
@@ -68,5 +71,14 @@ export const routes: Routes = [
     data: { role: 'Customer' }
   },
 
+  // Customer-only Checkout
+  {
+    path: 'checkout',
+    component: Checkout,
+    canActivate: [authGuard, roleGuard],
+    data: { role: 'Customer' }
+  },
+
+  // Wildcard route
   { path: '**', redirectTo: 'register' }
 ];

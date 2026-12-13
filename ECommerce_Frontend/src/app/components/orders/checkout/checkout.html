@@ -1,0 +1,165 @@
+
+<div class="checkout-container">
+
+  <h2>Checkout</h2>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="alert alert-info">
+    Processing... Please wait.
+  </div>
+
+  <!-- Error Message -->
+  <div *ngIf="errorMessage" class="alert alert-danger">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Order Success -->
+  <div *ngIf="order" class="success-section">
+
+    <div class="alert alert-success">
+      {{ successMessage }}
+    </div>
+
+    <h3>Order Confirmed!</h3>
+
+    <p><strong>Order ID:</strong> {{ order.orderId }}</p>
+    <p><strong>Order Date:</strong> {{ order.orderDate | date:'medium' }}</p>
+    <p><strong>Total Amount:</strong> {{ order.totalAmount | currency:'INR' }}</p>
+    <p><strong>Order Status:</strong> {{ order.orderStatus }}</p>
+    <p><strong>Payment Method:</strong> {{ order.paymentMethod }}</p>
+    <p><strong>Payment Status:</strong> {{ order.paymentStatus }}</p>
+
+    <h4>Purchased Items</h4>
+
+    <table class="table table-bordered">
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Quantity</th>
+          <th>Unit Price</th>
+          <th>Subtotal</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let item of order.items">
+          <td>{{ item.productName }}</td>
+          <td>{{ item.quantity }}</td>
+          <td>{{ item.unitPrice | currency:'INR' }}</td>
+          <td>{{ item.subtotal | currency:'INR' }}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <button class="btn btn-primary" (click)="goToProducts()">
+      Continue Shopping
+    </button>
+
+  </div>
+
+  <!-- Checkout Form -->
+  <div *ngIf="!order && cart && cart.items.length > 0"
+       class="checkout-content">
+
+    <div class="cart-summary">
+
+      <h4>Order Summary</h4>
+
+      <table class="table table-bordered">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Quantity</th>
+            <th>Price</th>
+            <th>Subtotal</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let item of cart.items">
+            <td>{{ item.productName }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>{{ item.unitPrice | currency:'INR' }}</td>
+            <td>{{ item.subtotal | currency:'INR' }}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h5>
+        Total: {{ cart.totalAmount | currency:'INR' }}
+      </h5>
+
+    </div>
+
+    <div class="checkout-form">
+
+      <h4>Delivery Information</h4>
+
+      <form [formGroup]="checkoutForm" (ngSubmit)="placeOrder()">
+
+        <div class="mb-3">
+          <label for="deliveryAddress" class="form-label">
+            Delivery Address
+          </label>
+
+          <textarea
+            id="deliveryAddress"
+            class="form-control"
+            rows="4"
+            formControlName="deliveryAddress"
+            placeholder="Enter your complete delivery address">
+          </textarea>
+
+          <div
+            *ngIf="checkoutForm.get('deliveryAddress')?.touched &&
+                   checkoutForm.get('deliveryAddress')?.invalid"
+            class="text-danger">
+
+            Delivery address is required (maximum 500 characters).
+
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="paymentMethod" class="form-label">
+            Payment Method
+          </label>
+
+          <select
+            id="paymentMethod"
+            class="form-select"
+            formControlName="paymentMethod">
+
+            <option value="COD">Cash on Delivery</option>
+
+          </select>
+        </div>
+
+        <button
+          type="submit"
+          class="btn btn-success"
+          [disabled]="loading">
+
+          {{ loading ? 'Placing Order...' : 'Place Order' }}
+
+        </button>
+
+      </form>
+
+    </div>
+
+  </div>
+
+  <!-- Empty Cart -->
+  <div *ngIf="!loading && cart && cart.items.length === 0 && !order"
+       class="alert alert-warning">
+
+    Your shopping cart is empty.
+
+    <button class="btn btn-primary ms-2" (click)="goToProducts()">
+      Browse Products
+    </button>
+
+  </div>
+
+</div>
